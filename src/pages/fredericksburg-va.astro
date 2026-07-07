@@ -1,0 +1,285 @@
+---
+/**
+ * Fredericksburg VA Location Page
+ * Geo-targeted content for primary service area
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import ServiceCard from '@components/ServiceCard.astro';
+import CTASection from '@components/CTASection.astro';
+import { business, services } from '@data/business';
+import { generateWebPageSchema, generateBreadcrumbSchema } from '@utils/schema';
+
+const pageUrl = `${business.website}/fredericksburg-va`;
+const breadcrumbs = [
+  { name: 'Home', url: business.website },
+  { name: 'Fredericksburg, VA', url: pageUrl },
+];
+
+const pageSchemas = [
+  generateWebPageSchema({
+    title: 'Plumber in Fredericksburg, VA',
+    description: `Professional plumbing services in Fredericksburg, Virginia. ${business.name} offers drain cleaning, hydro jetting, sewer repair, and 24/7 emergency service.`,
+    url: pageUrl,
+  }),
+  generateBreadcrumbSchema(breadcrumbs),
+];
+
+const nearbyAreas = business.serviceAreas.filter((area) => !area.primary);
+---
+
+<BaseLayout
+  title="Plumber in Fredericksburg, VA"
+  description={`Professional plumbing services in Fredericksburg, Virginia. ${business.name} offers drain cleaning, hydro jetting, sewer camera inspection, water heater repair, and 24/7 emergency service. BBB A+ Rated.`}
+  canonical={pageUrl}
+  schema={pageSchemas}
+>
+  <Breadcrumb items={breadcrumbs} />
+
+  <!-- Hero Section -->
+  <section class="location-hero" aria-labelledby="location-heading">
+    <div class="container">
+      <h1 id="location-heading">Plumber in Fredericksburg, VA</h1>
+      <p class="location-hero__subtitle">
+        Your trusted local plumbing, sewer, and drain experts serving Fredericksburg and surrounding areas.
+      </p>
+    </div>
+  </section>
+
+  <!-- About Location -->
+  <section class="section" aria-labelledby="about-heading">
+    <div class="container location-content">
+      <h2 id="about-heading">Professional Plumbing Services in Fredericksburg, Virginia</h2>
+      
+      <p>
+        {business.name} is proud to serve homeowners and businesses throughout Fredericksburg, VA.
+        As your local plumbing experts, we understand the unique challenges that properties in our
+        area face—from aging infrastructure in historic downtown homes to new construction in
+        growing neighborhoods.
+      </p>
+
+      <p>
+        Our team of licensed plumbers provides comprehensive plumbing services, including drain
+        cleaning, hydro jetting, sewer camera inspection, water heater repair, and emergency
+        plumbing repairs. We're headquartered right here in Fredericksburg at {business.address.street},
+        which means we can respond quickly when you need us most.
+      </p>
+
+      <div class="location-contact">
+        <h3>Contact Our Fredericksburg Office</h3>
+        <address>
+          <p>
+            <strong>{business.name}</strong><br />
+            {business.address.street}<br />
+            {business.address.city}, {business.address.state} {business.address.postalCode}
+          </p>
+          <p>
+            <strong>Phone:</strong>{' '}
+            <a href={`tel:${business.phone.raw}`}>{business.phone.display}</a>
+          </p>
+          <p>
+            <strong>Email:</strong>{' '}
+            <a href={`mailto:${business.email}`}>{business.email}</a>
+          </p>
+          <p>
+            <strong>Hours:</strong> {business.hours.regular.days}, {business.hours.regular.displayOpen} - {business.hours.regular.displayClose}
+          </p>
+          <p>
+            <strong>Emergency Service:</strong> {business.hours.emergency}
+          </p>
+        </address>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Available -->
+  <section class="section section--alt" aria-labelledby="services-heading">
+    <div class="container">
+      <h2 id="services-heading">Plumbing Services Available in Fredericksburg</h2>
+      
+      <div class="grid grid--3">
+        {
+          services.slice(0, 6).map((service) => (
+            <ServiceCard
+              name={service.name}
+              slug={service.slug}
+              description={service.shortDescription}
+              icon={service.icon}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose Us for Fredericksburg -->
+  <section class="section" aria-labelledby="why-heading">
+    <div class="container location-content">
+      <h2 id="why-heading">Why Fredericksburg Chooses Clog Heroes</h2>
+
+      <ul class="location-benefits">
+        <li>
+          <strong>Local Expertise</strong> — We know Fredericksburg plumbing. From historic homes
+          downtown to newer developments, we've seen and solved it all.
+        </li>
+        <li>
+          <strong>Fast Response Times</strong> — Based right here in Fredericksburg, we can reach
+          you quickly for both scheduled service and emergencies.
+        </li>
+        <li>
+          <strong>BBB A+ Rated</strong> — Our commitment to quality has earned us top marks from
+          the Better Business Bureau.
+        </li>
+        <li>
+          <strong>Upfront Pricing</strong> — No surprises. We provide detailed estimates before
+          starting any work.
+        </li>
+        <li>
+          <strong>24/7 Emergency Service</strong> — Plumbing emergencies don't keep business hours,
+          and neither do we.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Nearby Areas -->
+  <section class="section section--alt" aria-labelledby="areas-heading">
+    <div class="container">
+      <h2 id="areas-heading">Also Serving Nearby Areas</h2>
+      <p class="text-center">
+        In addition to Fredericksburg, {business.name} provides plumbing services throughout
+        the surrounding region:
+      </p>
+      
+      <ul class="nearby-areas" role="list">
+        {
+          nearbyAreas.map((area) => (
+            <li>
+              <a href={`/${area.slug}`}>
+                {area.name}, {area.state}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CTASection />
+</BaseLayout>
+
+<style>
+  .location-hero {
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, #005c50 100%);
+    color: var(--color-white);
+    padding-block: var(--space-20);
+    text-align: center;
+  }
+
+  .location-hero h1 {
+    color: var(--color-white);
+    margin-bottom: var(--space-4);
+  }
+
+  .location-hero__subtitle {
+    font-size: var(--font-size-xl);
+    opacity: 0.9;
+    max-width: 600px;
+    margin-inline: auto;
+    margin-bottom: 0;
+  }
+
+  .location-content {
+    max-width: 800px;
+    margin-inline: auto;
+  }
+
+  .location-content h2 {
+    margin-bottom: var(--space-6);
+  }
+
+  .location-content p {
+    font-size: var(--font-size-lg);
+    color: var(--color-gray-700);
+  }
+
+  .location-contact {
+    background-color: var(--color-gray-50);
+    padding: var(--space-6);
+    border-radius: var(--border-radius-lg);
+    margin-top: var(--space-8);
+  }
+
+  .location-contact h3 {
+    margin-bottom: var(--space-4);
+    /* Deep teal for WCAG AA contrast */
+    color: var(--color-primary-dark);
+  }
+
+  .location-contact address {
+    font-style: normal;
+  }
+
+  .location-contact p {
+    margin-bottom: var(--space-2);
+    font-size: var(--font-size-base);
+  }
+
+  .location-benefits {
+    list-style: none;
+    padding: 0;
+  }
+
+  .location-benefits li {
+    padding: var(--space-4);
+    margin-bottom: var(--space-4);
+    background-color: var(--color-gray-50);
+    border-radius: var(--border-radius-md);
+    border-left: 4px solid var(--color-primary);
+  }
+
+  .location-benefits strong {
+    /* Deep teal for WCAG AA contrast */
+    color: var(--color-primary-dark);
+  }
+
+  .text-center {
+    text-align: center;
+    max-width: 700px;
+    margin-inline: auto;
+    margin-bottom: var(--space-8);
+  }
+
+  .nearby-areas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4);
+    list-style: none;
+  }
+
+  .nearby-areas a {
+    display: block;
+    padding: var(--space-3) var(--space-5);
+    background-color: var(--color-white);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-sm);
+    color: var(--color-gray-800);
+    text-decoration: none;
+    font-weight: var(--font-weight-medium);
+    transition: all var(--transition-fast);
+  }
+
+  .nearby-areas a:hover {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    box-shadow: var(--shadow-md);
+    text-decoration: none;
+  }
+
+  @media (min-width: 640px) {
+    .location-hero {
+      padding-block: var(--space-16);
+    }
+  }
+</style>

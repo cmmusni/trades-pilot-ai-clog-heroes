@@ -1,0 +1,82 @@
+---
+/**
+ * ServiceLayout - Extends BaseLayout with service-specific schema and structure
+ * Used for individual service pages
+ */
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import FAQ from '@components/FAQ.astro';
+import CTASection from '@components/CTASection.astro';
+import { business } from '@data/business';
+import {
+  generateServiceSchema,
+  generateWebPageSchema,
+  generateBreadcrumbSchema,
+  generateFAQSchema,
+} from '@utils/schema';
+
+interface FAQItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  serviceName: string;
+  serviceDescription: string;
+  faqs?: FAQItem[];
+  canonical?: string;
+}
+
+const { title, description, serviceName, serviceDescription, faqs = [], canonical } = Astro.props;
+
+// Build breadcrumb data
+const breadcrumbs = [
+  { name: 'Home', url: business.website },
+  { name: 'Services', url: `${business.website}/services` },
+  { name: serviceName, url: canonical || Astro.url.href },
+];
+
+// Generate page-specific schemas
+const pageSchemas = [
+  generateServiceSchema({
+    name: serviceName,
+    description: serviceDescription,
+    url: canonical || Astro.url.href,
+  }),
+  generateWebPageSchema({
+    title,
+    description,
+    url: canonical || Astro.url.href,
+  }),
+  generateBreadcrumbSchema(breadcrumbs),
+  ...(faqs.length > 0 ? [generateFAQSchema(faqs)] : []),
+];
+---
+
+<BaseLayout title={title} description={description} canonical={canonical} schema={pageSchemas}>
+  <slot name="head" slot="head" />
+
+  <article class="service-page">
+    <Breadcrumb items={breadcrumbs} />
+
+    <slot />
+
+    {faqs.length > 0 && <FAQ items={faqs} title={`Frequently Asked Questions About ${serviceName}`} />}
+
+    <CTASection />
+  </article>
+</BaseLayout>
+
+<style>
+  .service-page {
+    padding-block: var(--space-8);
+  }
+
+  @media (min-width: 640px) {
+    .service-page {
+      padding-block: var(--space-12);
+    }
+  }
+</style>

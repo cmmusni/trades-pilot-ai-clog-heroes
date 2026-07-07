@@ -1,0 +1,96 @@
+---
+/**
+ * Breadcrumb Component
+ * Accessible breadcrumb navigation with proper ARIA
+ * Includes BreadcrumbList schema for rich results
+ */
+import { generateBreadcrumbSchema, serializeSchema } from '@utils/schema';
+
+interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+  /** Include JSON-LD schema inline (default: true) */
+  includeSchema?: boolean;
+}
+
+const { items, includeSchema = true } = Astro.props;
+
+// Generate BreadcrumbList schema for SEO
+const breadcrumbSchema = includeSchema ? generateBreadcrumbSchema(items) : null;
+---
+
+{includeSchema && breadcrumbSchema && (
+  <script type="application/ld+json" set:html={serializeSchema(breadcrumbSchema)} />
+)}
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <div class="container">
+    <ol class="breadcrumb__list" role="list">
+      {
+        items.map((item, index) => (
+          <li class="breadcrumb__item">
+            {index < items.length - 1 ? (
+              <>
+                <a href={item.url} class="breadcrumb__link">
+                  {item.name}
+                </a>
+                <span class="breadcrumb__separator" aria-hidden="true">
+                  /
+                </span>
+              </>
+            ) : (
+              <span class="breadcrumb__current" aria-current="page">
+                {item.name}
+              </span>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</nav>
+
+<style>
+  .breadcrumb {
+    background-color: var(--color-gray-50);
+    padding-block: var(--space-3);
+    font-size: var(--font-size-sm);
+  }
+
+  .breadcrumb__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    list-style: none;
+  }
+
+  .breadcrumb__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .breadcrumb__link {
+    color: var(--color-gray-600);
+    text-decoration: none;
+  }
+
+  .breadcrumb__link:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+
+  .breadcrumb__separator {
+    color: var(--color-gray-400);
+  }
+
+  .breadcrumb__current {
+    color: var(--color-gray-800);
+    font-weight: var(--font-weight-medium);
+  }
+</style>

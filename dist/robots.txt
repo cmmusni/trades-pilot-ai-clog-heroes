@@ -1,0 +1,52 @@
+# Robots.txt for Clog Heroes
+# https://clogheroes.com
+
+User-agent: *
+Allow: /
+
+# Sitemaps
+Sitemap: https://clogheroes.com/sitemap-index.xml
+
+# Crawl-delay for polite crawling (optional, respected by some bots)
+Crawl-delay: 1
+
+# Block admin/private paths (add as needed)
+Disallow: /api/
+Disallow: /_astro/
+
+# Allow important resources
+Allow: /*.css
+Allow: /*.js
+Allow: /*.webp
+Allow: /*.png
+Allow: /*.jpg
+
+# Google-specific directives
+User-agent: Googlebot
+Allow: /
+
+# Bing-specific directives  
+User-agent: Bingbot
+Allow: /
+
+# AI/LLM crawlers - allow for AEO
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Bytespider
+Allow: /

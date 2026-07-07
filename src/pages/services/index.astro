@@ -1,0 +1,292 @@
+---
+/**
+ * Services Hub Page
+ * Overview of all plumbing services offered
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import ServiceCard from '@components/ServiceCard.astro';
+import CTASection from '@components/CTASection.astro';
+import { business, services } from '@data/business';
+import { generateWebPageSchema, generateBreadcrumbSchema } from '@utils/schema';
+
+// Import service images for Astro optimization
+import drainCleaning from '@assets/drain-cleaning.webp';
+import hydroJetting from '@assets/hydro-jetting-services.webp';
+import cameraInspection from '@assets/sewer-camera-inspection.webp';
+import sewerLine from '@assets/sewer-line-maintenance.webp';
+import waterHeater from '@assets/water-heater-repair.webp';
+import sumpPump from '@assets/sump-pump-repair.webp';
+import garbageDisposal from '@assets/garbage-disposal-installation.webp';
+
+// Map slugs to imported images
+const serviceImages: Record<string, ImageMetadata> = {
+  'drain-cleaning': drainCleaning,
+  'hydro-jetting': hydroJetting,
+  'sewer-camera-inspection': cameraInspection,
+  'sewer-line-maintenance': sewerLine,
+  'water-heater-service': waterHeater,
+  'sump-pump-repair': sumpPump,
+  'garbage-disposal-installation': garbageDisposal,
+};
+
+const pageUrl = `${business.website}/services`;
+const breadcrumbs = [
+  { name: 'Home', url: business.website },
+  { name: 'Services', url: pageUrl },
+];
+
+const pageSchemas = [
+  generateWebPageSchema({
+    title: 'Plumbing Services',
+    description: `Professional plumbing, sewer, and drain services in ${business.address.city}, VA. Drain cleaning, hydro jetting, sewer camera inspection, and more.`,
+    url: pageUrl,
+  }),
+  generateBreadcrumbSchema(breadcrumbs),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Plumbing Services',
+    description: `Plumbing services offered by ${business.name}`,
+    numberOfItems: services.length,
+    itemListElement: services.map((service, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'Service',
+        name: service.name,
+        description: service.shortDescription,
+        url: `${business.website}/services/${service.slug}`,
+        provider: {
+          '@type': 'Plumber',
+          name: business.name,
+        },
+      },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Plumbing Services"
+  description={`Professional plumbing, sewer, and drain services in ${business.address.city}, VA. Drain cleaning, hydro jetting, sewer camera inspection, water heater repair, and more.`}
+  canonical={pageUrl}
+  schema={pageSchemas}
+>
+  <Breadcrumb items={breadcrumbs} />
+
+  <!-- Hero Section -->
+  <section class="page-hero" aria-labelledby="services-heading">
+    <div class="container page-hero__inner">
+      <h1 id="services-heading" class="page-hero__title">
+        Plumbing, Sewer & Drain Services
+      </h1>
+      <p class="page-hero__subtitle">
+        Professional solutions for {business.address.city}, VA homes and businesses
+      </p>
+      <p class="page-hero__description">
+        From routine cleaning and inspections to emergency repairs, our licensed technicians
+        bring the tools and training to handle even the toughest jobs.
+      </p>
+      <div class="page-hero__actions">
+        <a href={`tel:${business.phone.raw}`} class="btn btn--primary btn--large">
+          Call {business.phone.vanity}
+        </a>
+        <a href="/contact" class="btn btn--secondary btn--large">
+          Schedule Service
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="services-grid-heading">
+    <div class="container">
+      <h2 id="services-grid-heading" class="sr-only">Our Services</h2>
+
+      <div class="grid grid--3">
+        {
+          services.map((service) => (
+            <ServiceCard
+              name={service.name}
+              slug={service.slug}
+              description={service.shortDescription}
+              icon={service.icon}
+              image={serviceImages[service.slug]}
+            />
+          ))
+        }
+      </div>
+
+      <!-- Additional Services -->
+      <div class="services__additional">
+        <h2>Additional Services</h2>
+        <div class="grid grid--2">
+          <div class="services__extra-card">
+            <h3>24-Hour Emergency Service</h3>
+            <p>
+              Plumbing emergencies don't wait for business hours. That's why we offer round-the-clock
+              emergency service. When disaster strikes, call {business.phone.vanity} and we'll be there.
+            </p>
+          </div>
+          <div class="services__extra-card">
+            <h3>Sewage Pump Services</h3>
+            <p>
+              A properly functioning sewage pump is essential for many properties in our region.
+              We handle installation, repair, and maintenance of these critical wastewater flow devices.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Regular Service Matters -->
+  <section class="section section--alt" aria-labelledby="importance-heading">
+    <div class="container">
+      <h2 id="importance-heading">Why Regular Plumbing Service Matters</h2>
+      <div class="importance__content">
+        <p>
+          Failing to maintain your property's plumbing systems can result in serious water damage
+          and sewage backup inside your home or business. Regular servicing helps catch issues early,
+          keeping large repairs more budget-friendly and preventing costly emergencies.
+        </p>
+        <h3>Common Problems We Address</h3>
+        <ul class="importance__list">
+          <li>Water leaks and pipe bursts</li>
+          <li>Sump pump failures</li>
+          <li>Water heater malfunctions</li>
+          <li>Cracked or crushed sewer lines</li>
+          <li>Tree root damage</li>
+          <li>Pipe corrosion and obstructions</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CTASection />
+</BaseLayout>
+
+<style>
+  /* Page Hero */
+  .page-hero {
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, #005c50 100%);
+    color: var(--color-white);
+    padding-block: var(--space-12) var(--space-16);
+    text-align: center;
+  }
+
+  .page-hero__inner {
+    max-width: 800px;
+    margin-inline: auto;
+  }
+
+  .page-hero__title {
+    font-size: var(--font-size-3xl);
+    color: var(--color-white);
+    margin-bottom: var(--space-3);
+    line-height: 1.2;
+  }
+
+  .page-hero__subtitle {
+    font-size: var(--font-size-lg);
+    color: var(--color-primary);
+    margin-bottom: var(--space-4);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .page-hero__description {
+    font-size: var(--font-size-base);
+    max-width: 600px;
+    margin-inline: auto;
+    margin-bottom: var(--space-6);
+    opacity: 0.95;
+  }
+
+  .page-hero__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    justify-content: center;
+    align-items: center;
+  }
+
+  @media (min-width: 640px) {
+    .page-hero {
+      padding-block: var(--space-16) var(--space-20);
+    }
+
+    .page-hero__title {
+      font-size: var(--font-size-4xl);
+    }
+
+    .page-hero__actions {
+      flex-direction: row;
+    }
+  }
+
+  /* Screen reader only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .services__additional {
+    margin-top: var(--space-16);
+    padding-top: var(--space-12);
+    border-top: 1px solid var(--color-gray-200);
+  }
+
+  .services__additional h2 {
+    text-align: center;
+    margin-bottom: var(--space-8);
+  }
+
+  .services__extra-card {
+    background-color: var(--color-gray-50);
+    padding: var(--space-6);
+    border-radius: var(--border-radius-lg);
+  }
+
+  .services__extra-card h3 {
+    /* Deep teal for WCAG AA contrast */
+    color: var(--color-primary-dark);
+    margin-bottom: var(--space-3);
+  }
+
+  .services__extra-card p {
+    margin-bottom: 0;
+    color: var(--color-gray-600);
+  }
+
+  .importance__content {
+    max-width: 800px;
+    margin-inline: auto;
+  }
+
+  .importance__content h3 {
+    margin-top: var(--space-8);
+  }
+
+  .importance__list {
+    display: grid;
+    gap: var(--space-2);
+    padding-left: var(--space-6);
+  }
+
+  .importance__list li {
+    color: var(--color-gray-700);
+  }
+
+  @media (min-width: 640px) {
+    .importance__list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

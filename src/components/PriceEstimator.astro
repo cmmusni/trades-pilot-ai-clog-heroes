@@ -1,0 +1,389 @@
+---
+/**
+ * PriceEstimator Component
+ * Interactive price estimator with mock data for lead generation
+ * All prices are estimates - actual pricing provided after inspection
+ */
+import { business } from '@data/business';
+import Icon from './Icon.astro';
+
+// Mock pricing data (ranges for common services)
+const serviceOptions = [
+  { id: 'drain-cleaning', name: 'Drain Cleaning', basePrice: 125, maxPrice: 275 },
+  { id: 'hydro-jetting', name: 'Hydro Jetting', basePrice: 350, maxPrice: 600 },
+  { id: 'camera-inspection', name: 'Sewer Camera Inspection', basePrice: 150, maxPrice: 300 },
+  { id: 'sewer-line', name: 'Sewer Line Repair', basePrice: 250, maxPrice: 500 },
+  { id: 'water-heater', name: 'Water Heater Service', basePrice: 150, maxPrice: 400 },
+  { id: 'sump-pump', name: 'Sump Pump Repair', basePrice: 200, maxPrice: 450 },
+  { id: 'garbage-disposal', name: 'Garbage Disposal Install', basePrice: 175, maxPrice: 350 },
+];
+
+const urgencyOptions = [
+  { id: 'standard', name: 'Standard (1-3 days)', multiplier: 1.0 },
+  { id: 'priority', name: 'Priority (Same day)', multiplier: 1.25 },
+  { id: 'emergency', name: 'Emergency (Now)', multiplier: 1.5 },
+];
+
+const complexityOptions = [
+  { id: 'simple', name: 'Simple / Single fixture', multiplier: 1.0 },
+  { id: 'moderate', name: 'Moderate / Multiple fixtures', multiplier: 1.3 },
+  { id: 'complex', name: 'Complex / Main line issue', multiplier: 1.6 },
+];
+---
+
+<section class="estimator section" aria-labelledby="estimator-heading">
+  <div class="container">
+    <header class="estimator__header">
+      <h2 id="estimator-heading" class="estimator__title">Get an Instant Price Estimate</h2>
+      <p class="estimator__subtitle">
+        Select your service details below for a quick estimate. Final pricing provided after inspection.
+      </p>
+    </header>
+
+    <div class="estimator__grid">
+      <form class="estimator__form" id="price-estimator-form">
+        <!-- Service Selection -->
+        <div class="estimator__field">
+          <label for="service-select" class="estimator__label">
+            <span class="estimator__label-icon"><Icon name="wrench" size={20} /></span>
+            What service do you need?
+          </label>
+          <select id="service-select" name="service" class="estimator__select" required>
+            <option value="">Select a service...</option>
+            {serviceOptions.map((service) => (
+              <option 
+                value={service.id} 
+                data-base={service.basePrice} 
+                data-max={service.maxPrice}
+              >
+                {service.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <!-- Urgency Selection -->
+        <div class="estimator__field">
+          <label for="urgency-select" class="estimator__label">
+            <span class="estimator__label-icon"><Icon name="clock" size={20} /></span>
+            How urgent is your need?
+          </label>
+          <select id="urgency-select" name="urgency" class="estimator__select" required>
+            {urgencyOptions.map((option, index) => (
+              <option value={option.id} data-multiplier={option.multiplier} selected={index === 0}>
+                {option.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <!-- Complexity Selection -->
+        <div class="estimator__field">
+          <label for="complexity-select" class="estimator__label">
+            <span class="estimator__label-icon"><Icon name="chart" size={20} /></span>
+            Scope of the issue?
+          </label>
+          <select id="complexity-select" name="complexity" class="estimator__select" required>
+            {complexityOptions.map((option, index) => (
+              <option value={option.id} data-multiplier={option.multiplier} selected={index === 0}>
+                {option.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </form>
+
+      <!-- Results Panel -->
+      <div class="estimator__result" id="estimator-result">
+        <div class="estimator__result-placeholder" id="result-placeholder">
+          <span class="estimator__result-icon"><Icon name="dollar" size={48} /></span>
+          <p>Select a service to see your estimate</p>
+        </div>
+        
+        <div class="estimator__result-content" id="result-content" hidden>
+          <p class="estimator__result-label">Your Estimated Price Range</p>
+          <div class="estimator__price">
+            <span class="estimator__price-currency">$</span>
+            <span class="estimator__price-low" id="price-low">0</span>
+            <span class="estimator__price-separator">–</span>
+            <span class="estimator__price-currency">$</span>
+            <span class="estimator__price-high" id="price-high">0</span>
+          </div>
+          <p class="estimator__disclaimer">
+            *Estimate only. Actual price determined after on-site inspection.
+          </p>
+          
+          <div class="estimator__actions">
+            <a href={`tel:${business.phone.raw}`} class="btn btn--primary btn--large estimator__cta">
+              Call for Exact Quote
+            </a>
+            <a href="/contact" class="btn btn--outline estimator__cta">
+              Schedule Inspection
+            </a>
+          </div>
+          
+          <p class="estimator__guarantee">
+            <strong>✓ Price Match Guarantee</strong> — We'll match any written estimate from a licensed competitor.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Real-time price calculator
+  const serviceSelect = document.getElementById('service-select') as HTMLSelectElement;
+  const urgencySelect = document.getElementById('urgency-select') as HTMLSelectElement;
+  const complexitySelect = document.getElementById('complexity-select') as HTMLSelectElement;
+  
+  const resultPlaceholder = document.getElementById('result-placeholder');
+  const resultContent = document.getElementById('result-content');
+  const priceLow = document.getElementById('price-low');
+  const priceHigh = document.getElementById('price-high');
+
+  function calculatePrice() {
+    const selectedService = serviceSelect.options[serviceSelect.selectedIndex];
+    const selectedUrgency = urgencySelect.options[urgencySelect.selectedIndex];
+    const selectedComplexity = complexitySelect.options[complexitySelect.selectedIndex];
+
+    if (!selectedService.value) {
+      resultPlaceholder?.removeAttribute('hidden');
+      resultContent?.setAttribute('hidden', '');
+      return;
+    }
+
+    const basePrice = parseFloat(selectedService.dataset.base || '0');
+    const maxPrice = parseFloat(selectedService.dataset.max || '0');
+    const urgencyMultiplier = parseFloat(selectedUrgency.dataset.multiplier || '1');
+    const complexityMultiplier = parseFloat(selectedComplexity.dataset.multiplier || '1');
+
+    const totalMultiplier = urgencyMultiplier * complexityMultiplier;
+    const estimatedLow = Math.round(basePrice * totalMultiplier);
+    const estimatedHigh = Math.round(maxPrice * totalMultiplier);
+
+    // Animate price update
+    if (priceLow && priceHigh) {
+      animatePrice(priceLow, estimatedLow);
+      animatePrice(priceHigh, estimatedHigh);
+    }
+
+    resultPlaceholder?.setAttribute('hidden', '');
+    resultContent?.removeAttribute('hidden');
+  }
+
+  function animatePrice(element: HTMLElement, targetValue: number) {
+    const currentValue = parseInt(element.textContent || '0');
+    const diff = targetValue - currentValue;
+    const steps = 20;
+    const stepValue = diff / steps;
+    let step = 0;
+
+    const animate = () => {
+      step++;
+      const newValue = Math.round(currentValue + stepValue * step);
+      element.textContent = newValue.toString();
+      
+      if (step < steps) {
+        requestAnimationFrame(animate);
+      } else {
+        element.textContent = targetValue.toString();
+      }
+    };
+
+    requestAnimationFrame(animate);
+  }
+
+  // Add event listeners
+  serviceSelect?.addEventListener('change', calculatePrice);
+  urgencySelect?.addEventListener('change', calculatePrice);
+  complexitySelect?.addEventListener('change', calculatePrice);
+</script>
+
+<style>
+  .estimator {
+    background: linear-gradient(135deg, var(--color-tint) 0%, #ffffff 100%);
+  }
+
+  .estimator__header {
+    text-align: center;
+    margin-bottom: var(--space-10);
+  }
+
+  .estimator__title {
+    margin-bottom: var(--space-3);
+  }
+
+  .estimator__subtitle {
+    font-size: var(--font-size-lg);
+    color: var(--color-slate);
+    max-width: 600px;
+    margin-inline: auto;
+  }
+
+  .estimator__grid {
+    display: grid;
+    gap: var(--space-8);
+    max-width: 1000px;
+    margin-inline: auto;
+  }
+
+  @media (min-width: 768px) {
+    .estimator__grid {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .estimator__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .estimator__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .estimator__label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-ink);
+  }
+
+  .estimator__label-icon {
+    font-size: 1.25rem;
+  }
+
+  .estimator__select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    width: 100%;
+    padding: var(--space-4);
+    padding-right: 3rem; /* extra space for dropdown arrow */
+
+    font-size: var(--font-size-base);
+    border: 2px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    background-color: #ffffff;
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7 5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1rem;
+  }
+
+  .estimator__select:hover {
+    border-color: var(--color-primary);
+  }
+
+  .estimator__select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(0, 202, 177, 0.2);
+  }
+
+  .estimator__result {
+    background: #ffffff;
+    border-radius: var(--border-radius-lg);
+    padding: var(--space-8);
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .estimator__result-placeholder {
+    color: var(--color-slate);
+  }
+
+  .estimator__result-icon {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: var(--space-4);
+  }
+
+  .estimator__result-label {
+    font-size: var(--font-size-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-slate);
+    margin-bottom: var(--space-2);
+  }
+
+  .estimator__price {
+    font-size: var(--font-size-4xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-primary-dark);
+    margin-bottom: var(--space-4);
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: var(--space-1);
+  }
+
+  .estimator__price-currency {
+    font-size: var(--font-size-2xl);
+    color: var(--color-slate);
+  }
+
+  .estimator__price-separator {
+    margin-inline: var(--space-2);
+    color: var(--color-slate);
+  }
+
+  .estimator__disclaimer {
+    font-size: var(--font-size-xs);
+    color: var(--color-slate);
+    margin-bottom: var(--space-6);
+  }
+
+  .estimator__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .estimator__cta {
+    width: 100%;
+  }
+
+  .estimator__guarantee {
+    font-size: var(--font-size-sm);
+    color: var(--color-primary-dark);
+    margin-bottom: 0;
+  }
+
+  @media (min-width: 480px) {
+    .estimator__actions {
+      flex-direction: row;
+      justify-content: center;
+    }
+
+    .estimator__cta {
+      width: auto;
+    }
+  }
+
+  /* Animation for price changes */
+  .estimator__price-low,
+  .estimator__price-high {
+    transition: color 0.2s ease;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+</style>

@@ -1,0 +1,137 @@
+---
+/**
+ * BaseLayout - SEO-optimized base layout
+ * Includes semantic HTML5 structure, meta tags, Open Graph, and schema injection
+ */
+import { business } from '@data/business';
+import {
+  generateLocalBusinessSchema,
+  generateWebSiteSchema,
+  serializeSchema,
+  combineSchemas,
+} from '@utils/schema';
+import Header from '@components/Header.astro';
+import Footer from '@components/Footer.astro';
+import UtilityBar from '@components/UtilityBar.astro';
+import AIChatbot from '@components/AIChatbot.astro';
+import ExitIntent from '@components/ExitIntent.astro';
+import '@/styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  canonical = Astro.url.href,
+  ogImage = '/og-default.jpg',
+  ogType = 'website',
+  schema,
+  // Note: noindex is unconditional (see meta tag) per demo containment rules
+} = Astro.props;
+
+// Generate full title with brand
+const fullTitle = title === 'Home' ? `${business.name} | ${business.tagline}` : `${title} | ${business.name}`;
+
+// Combine base schemas with page-specific schema
+const baseSchemas = [generateLocalBusinessSchema(), generateWebSiteSchema()];
+const pageSchemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
+const allSchemas = combineSchemas(...baseSchemas, ...pageSchemas);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+    <!-- 
+      Core Web Vitals Optimizations:
+      1. Critical resource hints placed early in <head>
+      2. Font-display swap for LCP optimization
+      3. Preconnect to reduce connection latency
+    -->
+
+    <!-- DNS Prefetch & Preconnect for external resources (CWV: reduces connection time) -->
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- Primary Meta Tags -->
+    <title>{fullTitle}</title>
+    <meta name="title" content={fullTitle} />
+    <meta name="description" content={description} />
+    <!-- DEMO: noindex for containment per project rules -->
+    <meta name="robots" content="noindex, nofollow" />
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href={canonical} />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site).href} />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={canonical} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL(ogImage, Astro.site).href} />
+
+    <!-- Local Business Meta -->
+    <meta name="geo.region" content="US-VA" />
+    <meta name="geo.placename" content={business.address.city} />
+    <meta name="geo.position" content={`${business.geo.latitude};${business.geo.longitude}`} />
+    <meta name="ICBM" content={`${business.geo.latitude}, ${business.geo.longitude}`} />
+
+    <!-- Mobile Web App Meta -->
+    <meta name="theme-color" content="#00cab1" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content={business.name} />
+    <meta name="format-detection" content="telephone=yes" />
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json" set:html={serializeSchema(allSchemas)} />
+
+    <!-- Slot for page-specific head content -->
+    <slot name="head" />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <UtilityBar />
+    <Header />
+
+    <main id="main-content">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <!-- AI Chat Assistant -->
+    <AIChatbot />
+
+    <!-- Exit Intent Popup -->
+    <ExitIntent />
+  </body>
+</html>

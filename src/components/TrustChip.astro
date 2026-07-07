@@ -1,0 +1,81 @@
+---
+/**
+ * TrustChip Component
+ * 
+ * Small highlight badges for trust signals like "Free check", "No obligation"
+ * Uses accent color with dark text (never white text on accent - fails contrast)
+ * 
+ * Design spec: chips use amber/accent with dark text for reassurance messaging
+ */
+
+interface Props {
+  /** Chip text content */
+  text: string;
+  /** Visual variant */
+  variant?: 'accent' | 'success' | 'neutral';
+  /** Size */
+  size?: 'sm' | 'md';
+  /** Icon (optional, displayed before text) */
+  icon?: string;
+}
+
+const { 
+  text, 
+  variant = 'accent', 
+  size = 'md',
+  icon 
+} = Astro.props;
+---
+
+<span class:list={['trust-chip', `trust-chip--${variant}`, `trust-chip--${size}`]}>
+  {icon && <span class="trust-chip__icon" aria-hidden="true">{icon}</span>}
+  <span class="trust-chip__text">{text}</span>
+</span>
+
+<style>
+  .trust-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    font-weight: var(--font-semibold, 600);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  /* Size variants */
+  .trust-chip--sm {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--text-xs);
+  }
+
+  /* Color variants */
+  
+  /* Accent: warm amber background with dark text */
+  .trust-chip--accent {
+    background-color: var(--color-accent);
+    color: var(--color-ink, #102A2C);
+  }
+
+  /* Success: green for positive confirmations */
+  .trust-chip--success {
+    background-color: var(--color-success);
+    color: var(--color-surface);
+  }
+
+  /* Neutral: subtle gray */
+  .trust-chip--neutral {
+    background-color: var(--color-tint);
+    color: var(--color-ink);
+  }
+
+  .trust-chip__icon {
+    font-size: 1em;
+  }
+
+  .trust-chip__text {
+    /* Inherit from parent */
+  }
+</style>

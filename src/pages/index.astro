@@ -1,0 +1,360 @@
+---
+/**
+ * Homepage - Clog Heroes
+ * Primary landing page optimized for "plumber Fredericksburg VA" and related queries
+ * 
+ * SEO/AEO Features:
+ * - FAQPage schema for voice search & featured snippets
+ * - Speakable schema for AEO/voice assistants
+ * - WebPage schema with proper entity relationships
+ * - Semantic HTML5 structure
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import ServiceCard from '@components/ServiceCard.astro';
+import CTASection from '@components/CTASection.astro';
+import PriceEstimator from '@components/PriceEstimator.astro';
+import FAQ from '@components/FAQ.astro';
+import Icon from '@components/Icon.astro';
+import { business, services } from '@data/business';
+import { generateWebPageSchema, generateFAQSchema, generateSpeakableSchema } from '@utils/schema';
+import { generalFAQs } from '@data/faqs';
+
+// Import service images for Astro optimization
+import drainCleaning from '@assets/drain-cleaning.webp';
+import hydroJetting from '@assets/hydro-jetting-services.webp';
+import cameraInspection from '@assets/sewer-camera-inspection.webp';
+import sewerLine from '@assets/sewer-line-maintenance.webp';
+import waterHeater from '@assets/water-heater-repair.webp';
+import sumpPump from '@assets/sump-pump-repair.webp';
+import garbageDisposal from '@assets/garbage-disposal-installation.webp';
+
+// Map slugs to imported images
+const serviceImages: Record<string, ImageMetadata> = {
+  'drain-cleaning': drainCleaning,
+  'hydro-jetting': hydroJetting,
+  'sewer-camera-inspection': cameraInspection,
+  'sewer-line-maintenance': sewerLine,
+  'water-heater-service': waterHeater,
+  'sump-pump-repair': sumpPump,
+  'garbage-disposal-installation': garbageDisposal,
+};
+
+// Generate page schemas for SEO/AEO
+const pageSchema = generateWebPageSchema({
+  title: `${business.name} | ${business.tagline}`,
+  description: business.description,
+  url: business.website,
+});
+
+// FAQ Schema - critical for AEO featured snippets
+const faqSchema = generateFAQSchema(
+  generalFAQs.map(({ question, answer }) => ({ question, answer }))
+);
+
+// Speakable Schema - enables voice search optimization
+const speakableSchema = generateSpeakableSchema({
+  url: business.website,
+  headline: `${business.name} | ${business.tagline}`,
+  cssSelectors: ['.hero__description', '.speakable-intro', 'h1'],
+});
+---
+
+<BaseLayout
+  title="Home"
+  description={business.description}
+  canonical={business.website}
+  schema={[pageSchema, faqSchema, speakableSchema]}
+>
+  <!-- Hero Section -->
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="container hero__inner">
+      <div class="hero__content">
+        <p class="hero__eyebrow">Your Local Plumbers in {business.address.city}, {business.address.state}</p>
+        <h1 id="hero-heading" class="hero__title">
+          When Your Drain Flow is Zero, <br />
+          <span class="hero__highlight">You Need a Hero!</span>
+        </h1>
+        <p class="hero__description">
+          Professional plumbing, sewer, and drain services in {business.address.city} and surrounding areas.
+          Fast response, upfront pricing, and quality workmanship from local experts.
+        </p>
+        <div class="hero__actions">
+          <a href={`tel:${business.phone.raw}`} class="btn btn--primary btn--large">
+            Call {business.phone.vanity}
+          </a>
+          <a href="/contact" class="btn btn--secondary btn--large">
+            Schedule Service
+          </a>
+        </div>
+        <div class="hero__trust">
+          <span class="hero__badge">✓ [BBB A+ — pending verification]</span>
+          <span class="hero__badge">✓ [Licensed — pending #]</span>
+          <span class="hero__badge">✓ 24/7 Emergency Service</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section class="section section--alt" aria-labelledby="services-heading">
+    <div class="container">
+      <header class="section__header">
+        <h2 id="services-heading" class="section__title">Our Plumbing Services</h2>
+        <p class="section__subtitle">
+          From drain cleaning to water heater repair, we handle it all with speed and precision.
+        </p>
+      </header>
+
+      <div class="grid grid--3">
+        {
+          services.map((service) => (
+            <ServiceCard
+              name={service.name}
+              slug={service.slug}
+              description={service.shortDescription}
+              icon={service.icon}
+              image={serviceImages[service.slug]}
+            />
+          ))
+        }
+      </div>
+
+      <div class="section__cta">
+        <a href="/services" class="btn btn--outline">View All Services →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Choose Us Section -->
+  <section class="section why-us" aria-labelledby="why-heading">
+    <div class="container">
+      <header class="section__header">
+        <h2 id="why-heading" class="section__title">Why Choose Clog Heroes?</h2>
+        <p class="section__subtitle">
+          We're more than just plumbers — we're your partners in maintaining a safe, functional home.
+        </p>
+      </header>
+
+      <div class="grid grid--3">
+        <div class="why-us__item">
+          <span class="why-us__icon"><Icon name="lightning" size={32} /></span>
+          <h3 class="why-us__title">Fast Response</h3>
+          <p class="why-us__text">
+            Emergency plumbing issues don't wait, and neither do we. 24/7 emergency service available.
+          </p>
+        </div>
+        <div class="why-us__item">
+          <span class="why-us__icon"><Icon name="dollar" size={32} /></span>
+          <h3 class="why-us__title">Upfront Pricing</h3>
+          <p class="why-us__text">
+            No surprises. We provide detailed estimates before starting any work.
+          </p>
+        </div>
+        <div class="why-us__item">
+          <span class="why-us__icon"><Icon name="trophy" size={32} /></span>
+          <h3 class="why-us__title">Quality Guaranteed</h3>
+          <p class="why-us__text">
+            [BBB A+ rating — pending verification] reflects our commitment to excellence and customer satisfaction.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Price Estimator Section -->
+  <PriceEstimator />
+
+  <!-- Service Areas Section -->
+  <section class="section section--alt service-areas" aria-labelledby="areas-heading">
+    <div class="container">
+      <header class="section__header">
+        <h2 id="areas-heading" class="section__title">Areas We Serve</h2>
+        <p class="section__subtitle">
+          Proudly serving {business.address.city} and the surrounding region.
+        </p>
+      </header>
+
+      <ul class="service-areas__list" role="list">
+        {
+          business.serviceAreas.map((area) => (
+            <li class="service-areas__item">
+              <a href={`/${area.slug}`} class="service-areas__link">
+                {area.name}, {area.state}
+                {area.primary && <span class="service-areas__badge">Primary</span>}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- FAQ Section - AEO optimized for voice search & featured snippets -->
+  <FAQ 
+    items={generalFAQs} 
+    title="Common Plumbing Questions"
+  />
+
+  <!-- CTA Section -->
+  <CTASection />
+</BaseLayout>
+
+<style>
+  /* Hero Section */
+  .hero {
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, #005c50 100%);
+    color: var(--color-white);
+    padding-block: var(--space-16) var(--space-20);
+  }
+
+  .hero__inner {
+    max-width: 900px;
+    text-align: center;
+  }
+
+  .hero__eyebrow {
+    font-size: var(--font-size-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: var(--space-4);
+    opacity: 0.9;
+  }
+
+  .hero__title {
+    font-size: var(--font-size-4xl);
+    color: var(--color-white);
+    margin-bottom: var(--space-6);
+    line-height: 1.2;
+  }
+
+  .hero__highlight {
+    color: var(--color-primary);  /* Neon Teal pops on dark background */
+  }
+
+  .hero__description {
+    font-size: var(--font-size-lg);
+    max-width: 600px;
+    margin-inline: auto;
+    margin-bottom: var(--space-8);
+    opacity: 0.95;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    justify-content: center;
+    margin-bottom: var(--space-8);
+  }
+
+  .hero__trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    justify-content: center;
+  }
+
+  .hero__badge {
+    font-size: var(--font-size-sm);
+    padding: var(--space-2) var(--space-4);
+    background-color: rgba(255, 255, 255, 0.15);
+    border-radius: var(--border-radius-full);
+  }
+
+  @media (min-width: 640px) {
+    .hero {
+      padding-block: var(--space-20) var(--space-24);
+    }
+
+    .hero__title {
+      font-size: var(--font-size-5xl);
+    }
+
+    .hero__actions {
+      flex-direction: row;
+    }
+  }
+
+  /* Section Headers */
+  .section__header {
+    text-align: center;
+    max-width: 700px;
+    margin-inline: auto;
+    margin-bottom: var(--space-12);
+  }
+
+  .section__title {
+    margin-bottom: var(--space-4);
+  }
+
+  .section__subtitle {
+    font-size: var(--font-size-lg);
+    color: var(--color-gray-600);
+    margin-bottom: 0;
+  }
+
+  .section__cta {
+    text-align: center;
+    margin-top: var(--space-10);
+  }
+
+  /* Why Us Section */
+  .why-us__item {
+    text-align: center;
+  }
+
+  .why-us__icon {
+    display: block;
+    font-size: 3rem;
+    margin-bottom: var(--space-4);
+  }
+
+  .why-us__title {
+    font-size: var(--font-size-xl);
+    margin-bottom: var(--space-2);
+  }
+
+  .why-us__text {
+    color: var(--color-gray-600);
+    margin-bottom: 0;
+  }
+
+  /* Service Areas */
+  .service-areas__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    justify-content: center;
+    list-style: none;
+  }
+
+  .service-areas__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-5);
+    background-color: var(--color-white);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-sm);
+    color: var(--color-gray-800);
+    text-decoration: none;
+    font-weight: var(--font-weight-medium);
+    transition: all var(--transition-fast);
+  }
+
+  .service-areas__link:hover {
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    text-decoration: none;
+    box-shadow: var(--shadow-md);
+  }
+
+  .service-areas__badge {
+    font-size: var(--font-size-xs);
+    padding: var(--space-1) var(--space-2);
+    background-color: var(--color-accent);
+    color: var(--color-white);
+    border-radius: var(--border-radius-sm);
+    text-transform: uppercase;
+  }
+</style>

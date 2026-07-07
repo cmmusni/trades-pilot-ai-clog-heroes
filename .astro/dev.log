@@ -1,0 +1,169 @@
+{"message":"connected.","label":"vite","level":"info"}
+{"message":"Generated 1ms","label":"types","level":"info"}
+{"message":"connected.","label":"vite","level":"info"}
+{"message":"Syncing content","label":"content","level":"info"}
+{"message":"Synced content","label":"content","level":"info"}
+{"message":" astro  v7.0.6 ready in 1563 ms\n┃ Local    http://localhost:4321/\n┃ Network  use --host to expose","label":"SKIP_FORMAT","level":"info"}
+{"message":"watching for file changes...","label":null,"level":"info"}
+{"message":"[200] / 43ms","label":null,"level":"info"}
+{"message":"[200] /_image 113ms","label":null,"level":"info"}
+{"message":"[200] / 7ms","label":null,"level":"info"}
+{"message":"[200] /_image 125ms","label":null,"level":"info"}
+{"message":"[200] /_image 127ms","label":null,"level":"info"}
+{"message":"[200] /_image 128ms","label":null,"level":"info"}
+{"message":"[200] /_image 128ms","label":null,"level":"info"}
+{"message":"[200] /_image 139ms","label":null,"level":"info"}
+{"message":"[200] /_image 23ms","label":null,"level":"info"}
+{"message":"[200] /_image 23ms","label":null,"level":"info"}
+{"message":"[200] /_image 28ms","label":null,"level":"info"}
+{"message":"[200] /_image 28ms","label":null,"level":"info"}
+{"message":"[200] /_image 30ms","label":null,"level":"info"}
+{"message":"[200] /_image 28ms","label":null,"level":"info"}
+{"message":"[200] / 4ms","label":null,"level":"info"}
+{"message":"[200] /_image 12ms","label":null,"level":"info"}
+{"message":"[200] /_image 14ms","label":null,"level":"info"}
+{"message":"[200] /_image 15ms","label":null,"level":"info"}
+{"message":"[200] /_image 15ms","label":null,"level":"info"}
+{"message":"[200] /_image 18ms","label":null,"level":"info"}
+{"message":"[200] /_image 19ms","label":null,"level":"info"}
+{"message":"[200] /_image 5ms","label":null,"level":"info"}
+{"message":"[200] /services 13ms","label":null,"level":"info"}
+{"message":"[200] /services 4ms","label":null,"level":"info"}
+{"message":"[200] /pricing 17ms","label":null,"level":"info"}
+{"message":"/src/pages/pricing.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /pricing 6ms","label":null,"level":"info"}
+{"message":"[200] /pricing 4ms","label":null,"level":"info"}
+{"message":"[200] /pricing 4ms","label":null,"level":"info"}
+{"message":"[200] /pricing 3ms","label":null,"level":"info"}
+{"message":"[console.error] Astro Error while running audit's match function: TypeError: Failed to fetch","label":"vite","level":"error"}
+{"message":"[200] /pricing 4ms","label":null,"level":"info"}
+{"message":"[200] /services 4ms","label":null,"level":"info"}
+{"message":"[200] /pricing 3ms","label":null,"level":"info"}
+{"message":"/src/components/PriceEstimator.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /pricing 6ms","label":null,"level":"info"}
+{"message":"/src/pages/pricing.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"/src/pages/pricing.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /pricing 7ms","label":null,"level":"info"}
+{"message":"/src/pages/pricing.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /pricing 4ms","label":null,"level":"info"}
+{"message":"/src/pages/pricing.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /pricing 5ms","label":null,"level":"info"}
+{"message":"[200] /pricing 3ms","label":null,"level":"info"}
+{"message":"[200] /pricing 4ms","label":null,"level":"info"}
+{"message":"[200] /pricing 2ms","label":null,"level":"info"}
+{"message":"[200] /pricing 3ms","label":null,"level":"info"}
+{"message":"[200] /pricing 3ms","label":null,"level":"info"}
+{"message":"[200] /pricing 2ms","label":null,"level":"info"}
+{"message":"[200] /pricing 3ms","label":null,"level":"info"}
+{"message":"[200] /contact 13ms","label":null,"level":"info"}
+{"message":"/src/pages/pricing.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /pricing 5ms","label":null,"level":"info"}
+{"message":"[200] /pricing 2ms","label":null,"level":"info"}
+{"message":"/src/pages/pricing.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"/src/pages/pricing.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /pricing 5ms","label":null,"level":"info"}
+{"message":"/src/components/AIChatbot.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /pricing 5ms","label":null,"level":"info"}
+{"message":"[200] /pricing 3ms","label":null,"level":"info"}
+{"message":"[200] /pricing 8ms","label":null,"level":"info"}
+{"message":"[console.error] Astro Error while running audit's match function: TypeError: Failed to fetch","label":"vite","level":"error"}
+{"message":"[200] /pricing 3ms","label":null,"level":"info"}
+{"message":"[200] /pricing 2ms","label":null,"level":"info"}
+{"message":"[200] /pricing 8ms","label":null,"level":"info"}
+{"message":"[console.error] Astro Error while running audit's match function: TypeError: Failed to fetch","label":"vite","level":"error"}
+{"message":"/src/components/AIChatbot.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"/src/components/AIChatbot.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /pricing 11ms","label":null,"level":"info"}
+{"message":"[200] /pricing 2ms","label":null,"level":"info"}
+{"message":"[200] /fredericksburg-va 14ms","label":null,"level":"info"}
+{"message":"[200] /contact 3ms","label":null,"level":"info"}
+{"message":"/src/pages/contact.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /contact 5ms","label":null,"level":"info"}
+{"message":"/src/pages/contact.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /contact 4ms","label":null,"level":"info"}
+{"message":"/src/pages/contact.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /contact 4ms","label":null,"level":"info"}
+{"message":"[200] /contact 3ms","label":null,"level":"info"}
+{"message":"/src/pages/contact.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /contact 4ms","label":null,"level":"info"}
+{"message":"[200] /fredericksburg-va 4ms","label":null,"level":"info"}
+{"message":"[200] /contact 2ms","label":null,"level":"info"}
+{"message":"[200] /fredericksburg-va 3ms","label":null,"level":"info"}
+{"message":"[200] /pricing 5ms","label":null,"level":"info"}
+{"message":"[200] /fredericksburg-va 4ms","label":null,"level":"info"}
+{"message":"[200] /contact 5ms","label":null,"level":"info"}
+{"message":"[200] /fredericksburg-va 3ms","label":null,"level":"info"}
+{"message":"[200] /pricing 3ms","label":null,"level":"info"}
+{"message":"[200] /services 3ms","label":null,"level":"info"}
+{"message":"[200] / 4ms","label":null,"level":"info"}
+{"message":"[200] /pricing 4ms","label":null,"level":"info"}
+{"message":"[200] /fredericksburg-va 3ms","label":null,"level":"info"}
+{"message":"[200] / 3ms","label":null,"level":"info"}
+(node:7414) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [Socket]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"message":"[200] /fredericksburg-va 3ms","label":null,"level":"info"}
+{"message":"[200] / 4ms","label":null,"level":"info"}
+{"message":"/src/pages/index.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] / 9ms","label":null,"level":"info"}
+{"message":"/src/pages/fredericksburg-va.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] / 6ms","label":null,"level":"info"}
+{"message":"[200] /fredericksburg-va 3ms","label":null,"level":"info"}
+{"message":"[200] /fredericksburg-va 3ms","label":null,"level":"info"}
+{"message":"[200] / 3ms","label":null,"level":"info"}
+{"message":"[200] / 3ms","label":null,"level":"info"}
+{"message":"/src/pages/index.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"/src/pages/index.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] / 21ms","label":null,"level":"info"}
+{"message":"[200] / 3ms","label":null,"level":"info"}
+{"message":"[200] /services 3ms","label":null,"level":"info"}
+{"message":"[200] / 3ms","label":null,"level":"info"}
+{"message":"[200] /services 3ms","label":null,"level":"info"}
+{"message":"[200] / 4ms","label":null,"level":"info"}
+{"message":"[200] /services 2ms","label":null,"level":"info"}
+{"message":"[200] /pricing 2ms","label":null,"level":"info"}
+{"message":"[200] /pricing 3ms","label":null,"level":"info"}
+{"message":"[200] /fredericksburg-va 3ms","label":null,"level":"info"}
+{"message":"[200] /contact 2ms","label":null,"level":"info"}
+{"message":"[200] /fredericksburg-va 3ms","label":null,"level":"info"}
+{"message":"/src/pages/fredericksburg-va.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /fredericksburg-va 5ms","label":null,"level":"info"}
+{"message":"[200] /fredericksburg-va 3ms","label":null,"level":"info"}
+{"message":"[200] /fredericksburg-va 3ms","label":null,"level":"info"}
+{"message":"[200] /contact 3ms","label":null,"level":"info"}
+{"message":"[200] /contact 2ms","label":null,"level":"info"}
+{"message":"[200] /services 3ms","label":null,"level":"info"}
+{"message":"[200] /services 3ms","label":null,"level":"info"}
+{"message":"[200] /fredericksburg-va 3ms","label":null,"level":"info"}
+{"message":"[200] /pricing 2ms","label":null,"level":"info"}
+{"message":"[200] /contact 2ms","label":null,"level":"info"}
+{"message":"/src/pages/contact.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /contact 4ms","label":null,"level":"info"}
+{"message":"/src/pages/contact.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /contact 12ms","label":null,"level":"info"}
+{"message":"/src/pages/contact.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /contact 4ms","label":null,"level":"info"}
+{"message":"[200] /contact 2ms","label":null,"level":"info"}
+{"message":"[200] /contact 1ms","label":null,"level":"info"}
+{"message":"/src/pages/contact.astro?astro&type=style&index=0&lang.css","label":"watch","level":"info"}
+{"message":"[200] /contact 3ms","label":null,"level":"info"}
+{"message":"[200] /contact 2ms","label":null,"level":"info"}
+{"message":"[200] /contact 3ms","label":null,"level":"info"}
+{"message":"[200] /fredericksburg-va 3ms","label":null,"level":"info"}
+{"message":"[200] /contact 2ms","label":null,"level":"info"}
+{"message":"[200] /fredericksburg-va 3ms","label":null,"level":"info"}
+{"message":"[200] /pricing 3ms","label":null,"level":"info"}
+{"message":"[200] /services 3ms","label":null,"level":"info"}
+{"message":"[200] / 3ms","label":null,"level":"info"}
+{"message":"[200] /contact 2ms","label":null,"level":"info"}
+{"message":"[200] /pricing 2ms","label":null,"level":"info"}
+{"message":"[200] /contact 2ms","label":null,"level":"info"}
+{"message":"[200] POST /contact 2ms","label":null,"level":"info"}
+{"message":"[200] / 4ms","label":null,"level":"info"}
+{"message":"[200] /pricing 3ms","label":null,"level":"info"}
+{"message":"[200] /services 3ms","label":null,"level":"info"}
+{"message":"[200] /fredericksburg-va 3ms","label":null,"level":"info"}
+{"message":"A `getStaticPaths()` route pattern was matched, but no matching static path was found for requested path `/services/water-heater-service`.\n\nPossible dynamic routes being matched: src/pages/services/[slug].astro.","label":"router","level":"warn"}
+{"message":"[404] /services/water-heater-service 5ms","label":null,"level":"info"}
+{"message":"[200] /pricing 2ms","label":null,"level":"info"}
+{"message":"[200] /services 4ms","label":null,"level":"info"}
+{"message":"[200] /contact 2ms","label":null,"level":"info"}

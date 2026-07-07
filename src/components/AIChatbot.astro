@@ -1,0 +1,650 @@
+---
+/**
+ * AI Chatbot - Clog Heroes
+ * Conversational price estimator with appointment scheduling
+ * Uses keyword matching to identify service needs and provide estimates
+ */
+import { business } from '@data/business';
+
+// Inline SVG icons (can't use Astro components in client-side JS)
+const icons = {
+  chat: '<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/></svg>',
+  hero: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>',
+  close: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>',
+  send: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>',
+};
+---
+
+<!-- Chat Toggle Button -->
+<button 
+  class="chatbot-toggle" 
+  id="chatbot-toggle"
+  aria-label="Open chat assistant"
+  aria-expanded="false"
+  aria-controls="chatbot-window"
+>
+  <span class="chatbot-toggle__icon" aria-hidden="true" set:html={icons.chat} />
+  <span class="chatbot-toggle__badge" id="chat-badge" hidden>1</span>
+</button>
+
+<!-- Chat Window -->
+<div class="chatbot" id="chatbot-window" aria-hidden="true" role="dialog" aria-labelledby="chatbot-title">
+  <!-- Header -->
+  <header class="chatbot__header">
+    <div class="chatbot__header-info">
+      <span class="chatbot__avatar" aria-hidden="true" set:html={icons.hero} />
+      <div>
+        <h2 id="chatbot-title" class="chatbot__title">Clog Heroes Assistant</h2>
+        <p class="chatbot__status"><span class="chatbot__status-dot"></span> Online</p>
+      </div>
+    </div>
+    <button class="chatbot__close" id="chatbot-close" aria-label="Close chat">
+      <span aria-hidden="true" set:html={icons.close} />
+    </button>
+  </header>
+
+  <!-- Messages Container -->
+  <div class="chatbot__messages" id="chatbot-messages" role="log" aria-live="polite">
+    <!-- Messages will be injected here -->
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="chatbot__quick-actions" id="quick-actions">
+    <p class="chatbot__quick-label">Quick topics:</p>
+    <div class="chatbot__quick-buttons">
+      <button class="chatbot__quick-btn" data-topic="drain">Drain Issue</button>
+      <button class="chatbot__quick-btn" data-topic="water-heater">Water Heater</button>
+      <button class="chatbot__quick-btn" data-topic="emergency">Emergency</button>
+      <button class="chatbot__quick-btn" data-topic="estimate">Get Estimate</button>
+    </div>
+  </div>
+
+  <!-- Input Area -->
+  <form class="chatbot__input-area" id="chatbot-form">
+    <input 
+      type="text" 
+      class="chatbot__input" 
+      id="chatbot-input"
+      placeholder="Describe your plumbing issue..."
+      autocomplete="off"
+      aria-label="Type your message"
+    />
+    <button type="submit" class="chatbot__send" aria-label="Send message">
+      <span aria-hidden="true" set:html={icons.send} />
+    </button>
+  </form>
+</div>
+
+<style>
+  /* Chat Toggle Button */
+  .chatbot-toggle {
+    position: fixed;
+    bottom: var(--space-6);
+    right: var(--space-6);
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    z-index: 1000;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+  }
+
+  .chatbot-toggle:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 28px rgba(0, 0, 0, 0.3);
+  }
+
+  .chatbot-toggle__icon {
+    font-size: 1.75rem;
+  }
+
+  .chatbot-toggle__badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 22px;
+    height: 22px;
+    background: var(--color-accent);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: bold;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Chat Window */
+  .chatbot {
+    position: fixed;
+    bottom: calc(var(--space-6) + 80px);
+    right: var(--space-6);
+    width: 380px;
+    max-width: calc(100vw - var(--space-8));
+    height: 520px;
+    max-height: calc(100vh - 160px);
+    background: white;
+    border-radius: var(--radius-xl);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .chatbot[aria-hidden="false"] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  /* Header */
+  .chatbot__header {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+    color: #ffffff;
+    padding: var(--space-4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .chatbot__header-info {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .chatbot__avatar {
+    font-size: 2rem;
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chatbot__title {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    margin: 0;
+    color: #ffffff;
+  }
+
+  .chatbot__status {
+    font-size: var(--font-size-xs);
+    opacity: 0.9;
+    margin: 0;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .chatbot__status-dot {
+    width: 8px;
+    height: 8px;
+    background: #4ade80;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  .chatbot__close {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: #ffffff;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .chatbot__close:hover {
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  /* Messages */
+  .chatbot__messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    background: var(--color-gray-50);
+  }
+
+  /* Quick Actions */
+  .chatbot__quick-actions {
+    padding: var(--space-3) var(--space-4);
+    background: white;
+    border-top: 1px solid var(--color-gray-200);
+  }
+
+  .chatbot__quick-label {
+    font-size: var(--font-size-xs);
+    color: var(--color-gray-500);
+    margin: 0 0 var(--space-2) 0;
+  }
+
+  .chatbot__quick-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .chatbot__quick-btn {
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--font-size-xs);
+    background: var(--color-gray-100);
+    border: 1px solid var(--color-gray-200);
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .chatbot__quick-btn:hover {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+  }
+
+  /* Input Area */
+  .chatbot__input-area {
+    padding: var(--space-3) var(--space-4);
+    background: white;
+    border-top: 1px solid var(--color-gray-200);
+    display: flex;
+    gap: var(--space-2);
+    flex-shrink: 0;
+  }
+
+  .chatbot__input {
+    flex: 1;
+    padding: var(--space-3);
+    border: 1px solid var(--color-gray-300);
+    border-radius: var(--radius-lg);
+    font-size: var(--font-size-sm);
+    transition: border-color 0.2s;
+  }
+
+  .chatbot__input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+
+  .chatbot__send {
+    width: 44px;
+    height: 44px;
+    background: var(--color-primary);
+    border: none;
+    border-radius: var(--radius-lg);
+    color: white;
+    cursor: pointer;
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .chatbot__send:hover {
+    background: var(--color-primary-dark);
+  }
+
+  /* Mobile adjustments */
+  @media (max-width: 480px) {
+    .chatbot {
+      right: var(--space-3);
+      left: var(--space-3);
+      width: auto;
+      bottom: calc(var(--space-3) + 80px);
+      height: calc(100vh - 120px);
+      max-height: none;
+    }
+
+    .chatbot-toggle {
+      right: var(--space-4);
+      bottom: var(--space-4);
+    }
+  }
+</style>
+
+<script define:vars={{ phone: business.phone.raw, phoneDisplay: business.phone.display }}>
+  // Service patterns for keyword matching
+  const servicePatterns = {
+    'drain-cleaning': {
+      keywords: ['drain', 'clog', 'slow', 'sink', 'tub', 'shower', 'backed up', 'backup', 'standing water', 'not draining'],
+      name: 'Drain Cleaning',
+      basePrice: 125,
+      maxPrice: 275
+    },
+    'hydro-jetting': {
+      keywords: ['hydro', 'jetting', 'high pressure', 'severe clog', 'grease', 'roots', 'buildup'],
+      name: 'Hydro Jetting',
+      basePrice: 350,
+      maxPrice: 600
+    },
+    'camera-inspection': {
+      keywords: ['camera', 'inspection', 'video', 'locate', 'find', 'diagnose', 'see inside'],
+      name: 'Sewer Camera Inspection',
+      basePrice: 150,
+      maxPrice: 300
+    },
+    'sewer-line': {
+      keywords: ['sewer', 'main line', 'sewage', 'smell', 'odor', 'yard', 'basement'],
+      name: 'Sewer Line Service',
+      basePrice: 250,
+      maxPrice: 500
+    },
+    'water-heater': {
+      keywords: ['water heater', 'hot water', 'no hot', 'lukewarm', 'pilot', 'tank', 'heating'],
+      name: 'Water Heater Service',
+      basePrice: 150,
+      maxPrice: 400
+    },
+    'sump-pump': {
+      keywords: ['sump', 'pump', 'basement', 'flooding', 'flood', 'water in basement'],
+      name: 'Sump Pump Repair',
+      basePrice: 200,
+      maxPrice: 450
+    },
+    'garbage-disposal': {
+      keywords: ['disposal', 'garbage disposal', 'disposer', 'kitchen', 'grinding', 'humming'],
+      name: 'Garbage Disposal',
+      basePrice: 175,
+      maxPrice: 350
+    }
+  };
+
+  // Conversation state
+  let conversationState = 'greeting';
+  let detectedService = null;
+  let isEmergency = false;
+  let userName = '';
+
+  // DOM elements
+  const toggle = document.getElementById('chatbot-toggle');
+  const chatWindow = document.getElementById('chatbot-window');
+  const closeBtn = document.getElementById('chatbot-close');
+  const messagesContainer = document.getElementById('chatbot-messages');
+  const chatForm = document.getElementById('chatbot-form');
+  const chatInput = document.getElementById('chatbot-input');
+  const quickActions = document.getElementById('quick-actions');
+  const badge = document.getElementById('chat-badge');
+
+  // Toggle chat
+  function openChat() {
+    chatWindow.setAttribute('aria-hidden', 'false');
+    toggle.setAttribute('aria-expanded', 'true');
+    badge.hidden = true;
+    chatInput.focus();
+    
+    // Send greeting if first time
+    if (messagesContainer.children.length === 0) {
+      setTimeout(() => {
+        addBotMessage("Hi there! 👋 I'm your Clog Heroes assistant. I can help you get a quick price estimate for your plumbing needs.");
+        setTimeout(() => {
+          addBotMessage("What plumbing issue are you experiencing today? You can describe it or use the quick topics below.");
+        }, 800);
+      }, 300);
+    }
+  }
+
+  function closeChat() {
+    chatWindow.setAttribute('aria-hidden', 'true');
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+
+  toggle.addEventListener('click', () => {
+    const isHidden = chatWindow.getAttribute('aria-hidden') === 'true';
+    if (isHidden) {
+      openChat();
+    } else {
+      closeChat();
+    }
+  });
+
+  closeBtn.addEventListener('click', closeChat);
+
+  // Add message to chat
+  function addMessage(content, isUser = false, isHTML = false) {
+    const msg = document.createElement('div');
+    msg.className = `chat-message ${isUser ? 'chat-message--user' : 'chat-message--bot'}`;
+    
+    if (isHTML) {
+      msg.innerHTML = content;
+    } else {
+      msg.textContent = content;
+    }
+    
+    // Add message styles
+    msg.style.cssText = isUser 
+      ? 'background: var(--color-primary); color: white; padding: 10px 14px; border-radius: 16px 16px 4px 16px; max-width: 85%; align-self: flex-end; font-size: 0.9rem;'
+      : 'background: white; color: var(--color-gray-800); padding: 10px 14px; border-radius: 16px 16px 16px 4px; max-width: 85%; align-self: flex-start; font-size: 0.9rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);';
+    
+    messagesContainer.appendChild(msg);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    return msg;
+  }
+
+  function addBotMessage(content, isHTML = false) {
+    // Show typing indicator
+    const typing = document.createElement('div');
+    typing.className = 'typing-indicator';
+    typing.innerHTML = '<span></span><span></span><span></span>';
+    typing.style.cssText = 'display: flex; gap: 4px; padding: 12px 14px; background: white; border-radius: 16px; width: fit-content; box-shadow: 0 1px 3px rgba(0,0,0,0.1);';
+    
+    const style = document.createElement('style');
+    style.textContent = `
+      .typing-indicator span {
+        width: 8px; height: 8px; background: var(--color-gray-400); border-radius: 50%;
+        animation: typing 1.4s infinite ease-in-out both;
+      }
+      .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+      .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+      @keyframes typing { 0%, 80%, 100% { transform: scale(0.6); opacity: 0.5; } 40% { transform: scale(1); opacity: 1; } }
+    `;
+    document.head.appendChild(style);
+    
+    messagesContainer.appendChild(typing);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    
+    // Replace with actual message
+    setTimeout(() => {
+      typing.remove();
+      addMessage(content, false, isHTML);
+    }, 600 + Math.random() * 400);
+  }
+
+  function addUserMessage(content) {
+    addMessage(content, true);
+  }
+
+  // Detect service from text
+  function detectService(text) {
+    const lowerText = text.toLowerCase();
+    
+    // Check for emergency keywords
+    isEmergency = /emergency|urgent|now|asap|flooding|burst|leak.*bad|sewage.*backup/i.test(text);
+    
+    for (const [serviceId, service] of Object.entries(servicePatterns)) {
+      for (const keyword of service.keywords) {
+        if (lowerText.includes(keyword)) {
+          return { id: serviceId, ...service };
+        }
+      }
+    }
+    return null;
+  }
+
+  // Calculate price estimate
+  function calculateEstimate(service) {
+    const urgencyMultiplier = isEmergency ? 1.5 : 1;
+    const low = Math.round(service.basePrice * urgencyMultiplier);
+    const high = Math.round(service.maxPrice * urgencyMultiplier);
+    return { low, high };
+  }
+
+  // Process user input
+  function processInput(text) {
+    const lowerText = text.toLowerCase();
+    
+    // Check for scheduling intent
+    if (/schedule|book|appointment|come out|visit|available/i.test(text)) {
+      conversationState = 'scheduling';
+      setTimeout(() => {
+        addBotMessage(`Great! Let's get you scheduled. You can:`);
+        setTimeout(() => {
+          const scheduleHTML = `
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px;">
+              <a href="/contact" style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; background: var(--color-primary); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.85rem;">
+                Schedule Online
+              </a>
+              <a href="tel:${phone}" style="display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; background: var(--color-accent); color: white; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.85rem;">
+                Call ${phoneDisplay}
+              </a>
+            </div>
+            <p style="margin-top: 10px; font-size: 0.8rem; color: var(--color-gray-600);">We respond to online requests within 2 hours!</p>
+          `;
+          addBotMessage(scheduleHTML, true);
+        }, 600);
+      }, 400);
+      return;
+    }
+
+    // Check for pricing/estimate questions
+    if (/price|cost|how much|estimate|quote/i.test(text) && !detectedService) {
+      addBotMessage("I'd be happy to give you an estimate! What service do you need? For example: drain cleaning, water heater repair, sewer inspection, etc.");
+      return;
+    }
+
+    // Try to detect service
+    const detected = detectService(text);
+    
+    if (detected) {
+      detectedService = detected;
+      conversationState = 'estimate_given';
+      const estimate = calculateEstimate(detected);
+      
+      setTimeout(() => {
+        addBotMessage(`It sounds like you need **${detected.name}**!`);
+        
+        setTimeout(() => {
+          const estimateHTML = `
+            <div style="background: linear-gradient(135deg, var(--color-surface) 0%, #fff 100%); border: 2px solid var(--color-primary); border-radius: 12px; padding: 16px; text-align: center;">
+              <p style="margin: 0 0 8px 0; font-size: 0.85rem; color: var(--color-gray-600);">Estimated Price Range${isEmergency ? ' (Emergency)' : ''}</p>
+              <p style="margin: 0; font-size: 1.5rem; font-weight: bold; color: var(--color-primary);">$${estimate.low} – $${estimate.high}</p>
+              <p style="margin: 8px 0 0 0; font-size: 0.75rem; color: var(--color-gray-500);">*Final price after on-site inspection</p>
+            </div>
+          `;
+          addBotMessage(estimateHTML, true);
+          
+          setTimeout(() => {
+            addBotMessage("Would you like to schedule a service appointment? We can have a technician out to give you an exact quote and fix the issue!");
+            quickActions.innerHTML = `
+              <div class="chatbot__quick-buttons" style="display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px;">
+                <button class="chatbot__quick-btn" data-action="schedule" style="flex: 1; padding: 8px 12px; background: var(--color-primary); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Yes, Schedule Now</button>
+                <button class="chatbot__quick-btn" data-action="other" style="padding: 8px 12px; background: var(--color-gray-200); border: none; border-radius: 8px; cursor: pointer;">Different Issue</button>
+              </div>
+            `;
+          }, 800);
+        }, 600);
+      }, 400);
+    } else if (conversationState === 'greeting' || conversationState === 'estimate_given') {
+      // Couldn't detect service
+      addBotMessage("I want to make sure I understand your issue correctly. Could you tell me more about what's happening? For example:");
+      setTimeout(() => {
+        addBotMessage("• Is your drain slow or clogged?\n• Do you have no hot water?\n• Is there a leak or flooding?\n• Do you need a sewer inspection?");
+      }, 600);
+    }
+  }
+
+  // Handle form submission
+  chatForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = chatInput.value.trim();
+    if (!text) return;
+    
+    addUserMessage(text);
+    chatInput.value = '';
+    
+    setTimeout(() => processInput(text), 400);
+  });
+
+  // Handle quick action clicks
+  document.addEventListener('click', (e) => {
+    const quickBtn = e.target.closest('.chatbot__quick-btn');
+    if (!quickBtn) return;
+    
+    const topic = quickBtn.dataset.topic;
+    const action = quickBtn.dataset.action;
+    
+    if (action === 'schedule') {
+      addUserMessage("Yes, I'd like to schedule");
+      setTimeout(() => processInput("schedule appointment"), 400);
+    } else if (action === 'other') {
+      detectedService = null;
+      addUserMessage("I have a different issue");
+      setTimeout(() => {
+        addBotMessage("No problem! What other plumbing issue can I help you with?");
+        // Reset quick actions
+        quickActions.innerHTML = `
+          <p class="chatbot__quick-label" style="font-size: 0.75rem; color: var(--color-gray-500); margin: 0 0 8px 0;">Quick topics:</p>
+          <div class="chatbot__quick-buttons" style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button class="chatbot__quick-btn" data-topic="drain" style="padding: 4px 12px; font-size: 0.75rem; background: var(--color-gray-100); border: 1px solid var(--color-gray-200); border-radius: 20px; cursor: pointer;">Drain Issue</button>
+            <button class="chatbot__quick-btn" data-topic="water-heater" style="padding: 4px 12px; font-size: 0.75rem; background: var(--color-gray-100); border: 1px solid var(--color-gray-200); border-radius: 20px; cursor: pointer;">Water Heater</button>
+            <button class="chatbot__quick-btn" data-topic="emergency" style="padding: 4px 12px; font-size: 0.75rem; background: var(--color-gray-100); border: 1px solid var(--color-gray-200); border-radius: 20px; cursor: pointer;">Emergency</button>
+            <button class="chatbot__quick-btn" data-topic="estimate" style="padding: 4px 12px; font-size: 0.75rem; background: var(--color-gray-100); border: 1px solid var(--color-gray-200); border-radius: 20px; cursor: pointer;">Get Estimate</button>
+          </div>
+        `;
+      }, 400);
+    } else if (topic) {
+      const topicMessages = {
+        'drain': "I have a drain that's clogged",
+        'water-heater': "I'm having water heater problems",
+        'emergency': "I have a plumbing emergency!",
+        'estimate': "I'd like to get a price estimate"
+      };
+      
+      const msg = topicMessages[topic] || topic;
+      addUserMessage(msg);
+      
+      if (topic === 'emergency') {
+        isEmergency = true;
+      }
+      
+      setTimeout(() => processInput(msg), 400);
+    }
+  });
+
+  // Show notification badge after delay if chat not opened
+  setTimeout(() => {
+    if (chatWindow.getAttribute('aria-hidden') === 'true') {
+      badge.hidden = false;
+    }
+  }, 5000);
+</script>

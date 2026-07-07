@@ -1,0 +1,174 @@
+---
+/**
+ * Logo Component - Swappable Brand Mark
+ * 
+ * Design requirements:
+ * - Single swappable component with defined slot
+ * - Clear space rule: at least mark height on all sides
+ * - Minimum size enforced (favicon-legible)
+ * - Works in single color (monochrome mode)
+ * - Uses actual logo.png asset
+ * 
+ * To swap the brand:
+ * 1. Replace /public/logo.png with new logo
+ * 2. Update --logo-* tokens in tokens.css
+ * 3. Replace /public/favicon.ico
+ */
+
+interface Props {
+  /** Size preset */
+  size?: 'sm' | 'md' | 'lg';
+  /** Force single color (for dark backgrounds) */
+  monochrome?: boolean;
+  /** Color override when monochrome */
+  color?: string;
+  /** Link wrapper (typically home) */
+  href?: string;
+  /** Accessible label */
+  label?: string;
+}
+
+const {
+  size = 'md',
+  monochrome = false,
+  color,
+  href,
+  label,
+} = Astro.props;
+
+// Brand name for accessibility
+const brandName = 'Clog Heroes';
+
+// Generate accessible label
+const ariaLabel = label || `${brandName} - Go to homepage`;
+---
+
+{href ? (
+  <a 
+    href={href} 
+    class:list={['logo', `logo--${size}`, { 'logo--mono': monochrome }]}
+    aria-label={ariaLabel}
+    style={color ? `--logo-mono-color: ${color}` : undefined}
+  >
+    <span class="logo__clearspace">
+      <img 
+        src="/logo.png" 
+        alt={brandName}
+        class="logo__image"
+        width="180"
+        height="180"
+      />
+    </span>
+  </a>
+) : (
+  <span 
+    class:list={['logo', `logo--${size}`, { 'logo--mono': monochrome }]}
+    role="img"
+    aria-label={ariaLabel}
+    style={color ? `--logo-mono-color: ${color}` : undefined}
+  >
+    <span class="logo__clearspace">
+      <img 
+        src="/logo.png" 
+        alt={brandName}
+        class="logo__image"
+        width="180"
+        height="180"
+      />
+    </span>
+  </span>
+)}
+
+<style>
+  /* ===========================================
+     Logo Component Styles
+     
+     Clear space rule: padding ensures the logo
+     always has breathing room around it.
+     =========================================== */
+  
+  .logo {
+    --logo-size: 80px;              /* Default image height */
+    --logo-clearspace: 0.5rem;      /* Minimum clear space */
+    --logo-mono-color: var(--color-surface); /* Override for dark bg */
+    
+    display: inline-flex;
+    text-decoration: none;
+    color: inherit;
+  }
+  
+  .logo:hover {
+    text-decoration: none;
+  }
+
+  /* Clear space wrapper - enforces breathing room */
+  .logo__clearspace {
+    display: block;
+    padding: var(--logo-clearspace);
+  }
+
+  /* Logo image */
+  .logo__image {
+    display: block;
+    width: auto;
+    height: var(--logo-size);
+    object-fit: contain;
+  }
+
+  /* ===========================================
+     Size Variants
+     =========================================== */
+  
+  .logo--sm {
+    --logo-size: 48px;
+    --logo-clearspace: 0.25rem;
+  }
+
+  .logo--md {
+    --logo-size: 80px;
+    --logo-clearspace: 0.5rem;
+  }
+
+  .logo--lg {
+    --logo-size: 120px;
+    --logo-clearspace: 0.75rem;
+  }
+
+  /* ===========================================
+     Monochrome (for dark backgrounds)
+     Applies grayscale + brightness filter
+     =========================================== */
+  
+  .logo--mono .logo__image {
+    filter: grayscale(1) brightness(10);
+    opacity: 0.9;
+  }
+
+  /* ===========================================
+     Focus State (accessibility)
+     =========================================== */
+  
+  a.logo:focus-visible {
+    outline: none;
+  }
+  
+  a.logo:focus-visible .logo__clearspace {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm, 4px);
+  }
+
+  /* ===========================================
+     Responsive sizing
+     =========================================== */
+  
+  @media (max-width: 480px) {
+    .logo--md {
+      --logo-size: 60px;
+    }
+    
+    .logo--lg {
+      --logo-size: 80px;
+    }
+  }
+</style>

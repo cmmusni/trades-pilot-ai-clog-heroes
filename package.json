@@ -1,0 +1,30 @@
+{
+  "name": "clog-heroes-astro",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Clog Heroes - Plumbing, Sewer & Drain Services in Fredericksburg, VA",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cmmusni/trades-pilot-ai-clog-heroes.git"
+  },
+  "keywords": ["astro", "plumbing", "seo", "local-business"],
+  "author": "Trades Pilot AI",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/cmmusni/trades-pilot-ai-clog-heroes/issues"
+  },
+  "homepage": "https://github.com/cmmusni/trades-pilot-ai-clog-heroes#readme",
+  "dependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@astrojs/sitemap": "^3.7.3",
+    "astro": "^7.0.6",
+    "typescript": "^5.8.3"
+  }
+}

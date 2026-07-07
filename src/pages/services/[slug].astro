@@ -1,0 +1,174 @@
+---
+/**
+ * Dynamic Service Page Route
+ * Renders individual service pages from content collection
+ */
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import ServiceLayout from '@layouts/ServiceLayout.astro';
+import Icon from '@components/Icon.astro';
+import { business } from '@data/business';
+
+// Import service images
+import drainCleaning from '@assets/drain-cleaning.webp';
+import hydroJetting from '@assets/hydro-jetting-services.webp';
+import cameraInspection from '@assets/sewer-camera-inspection.webp';
+import sewerLine from '@assets/sewer-line-maintenance.webp';
+import waterHeater from '@assets/water-heater-repair.webp';
+import sumpPump from '@assets/sump-pump-repair.webp';
+import garbageDisposal from '@assets/garbage-disposal-installation.webp';
+
+// Map slugs to imported images
+const serviceImages: Record<string, ImageMetadata> = {
+  'drain-cleaning': drainCleaning,
+  'hydro-jetting': hydroJetting,
+  'sewer-camera-inspection': cameraInspection,
+  'sewer-line-maintenance': sewerLine,
+  'water-heater-service': waterHeater,
+  'sump-pump-repair': sumpPump,
+  'garbage-disposal-installation': garbageDisposal,
+};
+
+export async function getStaticPaths() {
+  const services = await getCollection('services');
+  return services.map((service: CollectionEntry<'services'>) => ({
+    params: { slug: service.id },
+    props: { service },
+  }));
+}
+
+interface Props {
+  service: CollectionEntry<'services'>;
+}
+
+const { service } = Astro.props;
+const { Content } = await render(service);
+
+const pageUrl = `${business.website}/services/${service.id}`;
+const heroImage = serviceImages[service.id];
+---
+
+<ServiceLayout
+  title={service.data.title}
+  description={service.data.description}
+  serviceName={service.data.serviceName}
+  serviceDescription={service.data.description}
+  faqs={service.data.faqs || []}
+  canonical={pageUrl}
+>
+  <div class="service-content container">
+    {heroImage && (
+      <div class="service-content__hero">
+        <Image
+          src={heroImage}
+          alt={service.data.serviceName}
+          class="service-content__hero-image"
+          loading="eager"
+        />
+      </div>
+    )}
+    
+    <header class="service-content__header">
+      {service.data.icon && (
+        <span class="service-content__icon" aria-hidden="true"><Icon name={service.data.icon} size={48} /></span>
+      )}
+      <h1>{service.data.title}</h1>
+    </header>
+
+    <div class="service-content__body prose">
+      <Content />
+    </div>
+  </div>
+</ServiceLayout>
+
+<style>
+  .service-content {
+    padding-block: var(--space-8);
+  }
+
+  .service-content__hero {
+    max-width: 1000px;
+    margin-inline: auto;
+    margin-bottom: var(--space-10);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .service-content__hero-image {
+    width: 100%;
+    height: auto;
+    max-height: 400px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .service-content__header {
+    text-align: center;
+    margin-bottom: var(--space-10);
+  }
+
+  .service-content__icon {
+    font-size: 4rem;
+    display: block;
+    margin-bottom: var(--space-4);
+  }
+
+  .service-content__header h1 {
+    margin-bottom: 0;
+  }
+
+  /* Prose styling for markdown content */
+  .prose {
+    max-width: 800px;
+    margin-inline: auto;
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-relaxed);
+  }
+
+  .prose h2 {
+    margin-top: var(--space-12);
+    margin-bottom: var(--space-4);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--color-gray-200);
+  }
+
+  .prose h2:first-of-type {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .prose h3 {
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-3);
+    /* Deep teal for WCAG AA contrast */
+    color: var(--color-primary-dark);
+  }
+
+  .prose p {
+    margin-bottom: var(--space-4);
+    color: var(--color-gray-700);
+  }
+
+  .prose ul,
+  .prose ol {
+    margin-bottom: var(--space-6);
+    padding-left: var(--space-6);
+  }
+
+  .prose li {
+    margin-bottom: var(--space-2);
+    color: var(--color-gray-700);
+  }
+
+  .prose strong {
+    color: var(--color-gray-900);
+  }
+
+  @media (min-width: 640px) {
+    .service-content {
+      padding-block: var(--space-12);
+    }
+  }
+</style>

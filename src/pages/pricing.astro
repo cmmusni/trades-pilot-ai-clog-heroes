@@ -1,0 +1,1320 @@
+---
+/**
+ * Pricing Page - Transparent Package-Based Pricing
+ * 
+ * Design Goals:
+ * - Build trust through transparency (no hidden fees)
+ * - Product-like experience with clickable package cards
+ * - Good / Better / Best tiers for water heaters & garbage disposals
+ * - "What affects your price" education section
+ * - Mobile-first, easy to compare on phone
+ * 
+ * SEO/AEO:
+ * - Product schema with AggregateOffer for price ranges
+ * - FAQPage schema for pricing questions
+ * - Speakable for voice search
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import FAQ from '@components/FAQ.astro';
+import CTASection from '@components/CTASection.astro';
+import PriceEstimator from '@components/PriceEstimator.astro';
+import Icon from '@components/Icon.astro';
+import { business } from '@data/business';
+import { 
+  generateWebPageSchema, 
+  generateFAQSchema,
+  generateServiceProductSchema,
+} from '@utils/schema';
+
+// Breadcrumb data
+const breadcrumbs = [
+  { name: 'Home', url: business.website },
+  { name: 'Pricing', url: `${business.website}/pricing` },
+];
+
+// Water Heater Packages
+const waterHeaterPackages = [
+  {
+    tier: 'good',
+    name: 'Essential',
+    tagline: 'Reliable hot water, no surprises',
+    price: 1895,
+    priceNote: 'Installed',
+    features: [
+      '40 or 50 gallon tank',
+      'Standard efficiency (0.58-0.62 UEF)',
+      '6-year tank warranty',
+      'Basic installation',
+      'Old unit hauled away',
+      'Permit & inspection included',
+    ],
+    notIncluded: [
+      'Code upgrades (if needed)',
+      'Extended warranty',
+    ],
+    cta: 'Book Essential',
+    popular: false,
+  },
+  {
+    tier: 'better',
+    name: 'Comfort',
+    tagline: 'More efficiency, more peace of mind',
+    price: 2495,
+    priceNote: 'Installed',
+    features: [
+      '40 or 50 gallon tank',
+      'High efficiency (0.65+ UEF)',
+      '9-year tank warranty',
+      'Standard installation',
+      'Old unit hauled away',
+      'Permit & inspection included',
+      'Expansion tank included',
+      '1-year labor warranty',
+    ],
+    notIncluded: [
+      'Major code upgrades',
+    ],
+    cta: 'Book Comfort',
+    popular: true,
+  },
+  {
+    tier: 'best',
+    name: 'Premium',
+    tagline: 'The best we offer, fully covered',
+    price: 3295,
+    priceNote: 'Installed',
+    features: [
+      '40, 50, or 75 gallon tank',
+      'Premium efficiency (0.70+ UEF)',
+      '12-year tank warranty',
+      'Full installation with code upgrades',
+      'Old unit hauled away',
+      'Permit & inspection included',
+      'Expansion tank included',
+      'Drain pan & flood stop included',
+      '2-year labor warranty',
+      'Priority scheduling',
+    ],
+    notIncluded: [],
+    cta: 'Book Premium',
+    popular: false,
+  },
+];
+
+// Garbage Disposal Packages
+const disposalPackages = [
+  {
+    tier: 'good',
+    name: 'Standard',
+    tagline: 'Gets the job done',
+    price: 295,
+    priceNote: 'Installed',
+    features: [
+      '1/3 HP motor',
+      'Continuous feed',
+      '2-year warranty',
+      'Basic installation',
+      'Old unit removed',
+    ],
+    notIncluded: [
+      'Air switch upgrade',
+      'Extended warranty',
+    ],
+    cta: 'Book Standard',
+    popular: false,
+  },
+  {
+    tier: 'better',
+    name: 'Performance',
+    tagline: 'Quieter, more powerful',
+    price: 445,
+    priceNote: 'Installed',
+    features: [
+      '3/4 HP motor',
+      'Continuous feed',
+      'Sound insulation',
+      '5-year warranty',
+      'Standard installation',
+      'Old unit removed',
+      'Stainless steel components',
+    ],
+    notIncluded: [],
+    cta: 'Book Performance',
+    popular: true,
+  },
+  {
+    tier: 'best',
+    name: 'Pro Series',
+    tagline: 'Restaurant-grade for your home',
+    price: 625,
+    priceNote: 'Installed',
+    features: [
+      '1 HP motor',
+      'Continuous feed',
+      'Ultra-quiet operation',
+      'Lifetime warranty',
+      'Full installation',
+      'Old unit removed',
+      'All stainless steel',
+      'Auto-reverse jam protection',
+      'Air switch included',
+    ],
+    notIncluded: [],
+    cta: 'Book Pro Series',
+    popular: false,
+  },
+];
+
+// Pricing factors - icons are now strings referencing Icon component names
+const pricingFactors = [
+  {
+    icon: 'home',
+    title: 'Your Home\'s Setup',
+    description: 'Basement vs. attic, distance from gas/water lines, and accessibility all affect installation time and complexity.',
+  },
+  {
+    icon: 'document',
+    title: 'Code Requirements',
+    description: 'Virginia building codes change. If your current setup doesn\'t meet code, we\'ll bring it up to standard (included in Premium packages).',
+  },
+  {
+    icon: 'chart',
+    title: 'Sizing Needs',
+    description: 'Family size and usage patterns determine the right tank size. We\'ll help you choose the best fit.',
+  },
+  {
+    icon: 'lightning',
+    title: 'Gas vs. Electric',
+    description: 'Converting between fuel types requires additional work. Prices shown are for like-for-like replacement.',
+  },
+];
+
+// Pricing FAQs
+const pricingFAQs = [
+  {
+    question: 'What\'s included in "Installed" pricing?',
+    answer: 'Our installed prices include the unit, standard installation labor, hauling away your old unit, and all basic materials. Permit fees and inspection are included in all water heater packages. You\'ll never see hidden fees on your final bill.',
+  },
+  {
+    question: 'Why package pricing instead of hourly rates?',
+    answer: 'We believe in transparency. With package pricing, you know exactly what you\'re paying before we start. No surprises, no watching the clock. Our technicians can focus on doing the job right, not rushing to save you money.',
+  },
+  {
+    question: 'What if my situation requires extra work?',
+    answer: 'During our free assessment, we\'ll identify any additional needs. If code upgrades, gas line work, or other extras are needed, we\'ll provide an itemized quote before proceeding. Premium packages include most common upgrades.',
+  },
+  {
+    question: 'Do you offer financing?',
+    answer: 'Yes! We offer 0% financing for 12 months on water heater installations over $2,000. Longer terms available with approved credit. Ask your technician for details.',
+  },
+  {
+    question: 'How long does installation take?',
+    answer: 'Most water heater replacements take 2-4 hours. Garbage disposals typically take 30-60 minutes. If additional work is needed, we\'ll let you know the timeline upfront.',
+  },
+  {
+    question: 'What warranties do you honor?',
+    answer: 'We honor all manufacturer warranties and add our own labor warranty (varies by package). If something goes wrong with our installation, we\'ll fix it at no charge within the warranty period.',
+  },
+];
+
+// Generate schemas
+const pageSchema = generateWebPageSchema({
+  title: 'Transparent Pricing | Clog Heroes',
+  description: 'Honest, upfront pricing for water heater and garbage disposal installation. Good, Better, Best packages with no hidden fees.',
+  url: `${business.website}/pricing`,
+});
+
+const faqSchema = generateFAQSchema(pricingFAQs);
+
+const waterHeaterProductSchema = generateServiceProductSchema({
+  name: 'Water Heater Installation',
+  description: 'Professional water heater installation with transparent package pricing. Includes unit, installation, permits, and old unit removal.',
+  url: `${business.website}/pricing#water-heaters`,
+  priceRange: { min: 1895, max: 3295 }, // DEMO: placeholder pricing
+  // rating omitted - no verified review data
+});
+
+const disposalProductSchema = generateServiceProductSchema({
+  name: 'Garbage Disposal Installation',
+  description: 'Professional garbage disposal installation. Includes unit, installation, and old unit removal.',
+  url: `${business.website}/pricing#garbage-disposals`,
+  priceRange: { min: 295, max: 625 }, // DEMO: placeholder pricing
+  // rating omitted - no verified review data
+});
+---
+
+<BaseLayout 
+  title="Transparent Pricing" 
+  description="Honest, upfront pricing for water heater and garbage disposal installation in Fredericksburg, VA. Good, Better, Best packages with no hidden fees."
+  canonical={`${business.website}/pricing`}
+  schema={[pageSchema, faqSchema, waterHeaterProductSchema, disposalProductSchema]}
+>
+  <Breadcrumb items={breadcrumbs} />
+
+  <!-- DEMO NOTICE -->
+  <aside class="demo-banner" role="note" aria-label="Demo pricing notice">
+    <div class="container">
+      <p class="demo-banner__text">
+        <strong>Demo Pricing:</strong> Prices shown are illustrative placeholders for design demonstration. 
+        Actual pricing pending price book integration. <a href={`tel:${business.phone.raw}`}>Call for current rates.</a>
+      </p>
+    </div>
+  </aside>
+
+  <!-- Hero Section -->
+  <section class="pricing-hero" aria-labelledby="pricing-heading">
+    <div class="container">
+      <header class="pricing-hero__header">
+        <p class="pricing-hero__eyebrow">No Surprises. No Hidden Fees.</p>
+        <h1 id="pricing-heading" class="pricing-hero__title">
+          Transparent Pricing You Can Trust
+        </h1>
+        <p class="pricing-hero__description">
+          See exactly what you'll pay before we start. Our all-inclusive packages include the unit, 
+          installation, permits, and hauling away your old equipment. Pick the package that fits 
+          your needs and budget.
+        </p>
+      </header>
+
+      <div class="pricing-hero__trust">
+        <span class="pricing-hero__badge">✓ Price Match Guarantee</span>
+        <span class="pricing-hero__badge">✓ Free In-Home Assessment</span>
+        <span class="pricing-hero__badge">✓ 0% Financing Available</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Choose Your Path (TWC pattern) -->
+  <section class="choose-path" aria-labelledby="path-heading">
+    <div class="container">
+      <h2 id="path-heading" class="choose-path__title">Choose Your Path</h2>
+      <p class="choose-path__subtitle">Two ways to price your project — either way, you know your real price before anyone shows up.</p>
+      
+      <div class="choose-path__grid">
+        <a href="#water-heaters" class="path-card path-card--packages">
+          <span class="path-card__badge"><Icon name="lightning" size={14} /> THE FASTEST</span>
+          <h3 class="path-card__title">All-Inclusive Packages</h3>
+          <p class="path-card__description">
+            Like an all-inclusive resort — pick Good, Better, or Best. We handle everything. 
+            <strong>The fastest, easiest way to get hot water.</strong>
+          </p>
+          <span class="path-card__cta">Browse Packages →</span>
+        </a>
+        
+        <a href="/contact?service=custom-quote" class="path-card path-card--builder">
+          <span class="path-card__badge">✦ MOST CUSTOM</span>
+          <h3 class="path-card__title">Get a Custom Quote</h3>
+          <p class="path-card__description">
+            Complex situation? Multiple issues? We'll assess your home and build a custom scope. 
+            <strong>The most transparent way to buy a bigger project.</strong>
+          </p>
+          <span class="path-card__cta">Request Assessment →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Instant Price Estimate -->
+  <section class="instant-estimate" id="estimate" aria-labelledby="estimate-heading">
+    <div class="container">
+      <PriceEstimator />
+      <p class="instant-estimate__disclaimer">
+        *Estimates are based on typical jobs in our service area. Your actual price may vary based on site conditions. 
+        <a href="/contact">Schedule a free assessment</a> for an exact quote.
+      </p>
+    </div>
+  </section>
+
+  <!-- Written Guarantees (TWC pattern: near every price) -->
+  <section class="guarantees-strip" aria-label="Our guarantees">
+    <div class="container">
+      <div class="guarantees-strip__grid">
+        <div class="guarantee-item">
+          <span class="guarantee-item__icon"><Icon name="document" size={24} /></span>
+          <div class="guarantee-item__content">
+            <strong class="guarantee-item__name">THE Honest Price Guarantee</strong>
+            <p class="guarantee-item__text">The price we quote is the price you pay. No surprise fees on the invoice. In writing.</p>
+          </div>
+        </div>
+        <div class="guarantee-item">
+          <span class="guarantee-item__icon"><Icon name="home" size={24} /></span>
+          <div class="guarantee-item__content">
+            <strong class="guarantee-item__name">THE Clean Home Guarantee</strong>
+            <p class="guarantee-item__text">We wear shoe covers, use drop cloths, and leave cleaner than we found it. If not, we'll fix it.</p>
+          </div>
+        </div>
+        <div class="guarantee-item">
+          <span class="guarantee-item__icon"><Icon name="check-circle" size={24} /></span>
+          <div class="guarantee-item__content">
+            <strong class="guarantee-item__name">THE Right Fix Guarantee</strong>
+            <p class="guarantee-item__text">All work backed by a written warranty. If something isn't right, we come back and fix it. No runaround.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Water Heater Packages -->
+  <section class="packages-section" id="water-heaters" aria-labelledby="wh-heading">
+    <div class="container">
+      <header class="packages-section__header">
+        <span class="packages-section__icon"><Icon name="fire" size={32} /></span>
+        <h2 id="wh-heading" class="packages-section__title">Water Heater Installation</h2>
+        <p class="packages-section__subtitle">
+          Tank water heater replacement with professional installation. 
+          All packages include permit, inspection, and old unit removal.
+        </p>
+      </header>
+
+      <div class="packages-grid">
+        {waterHeaterPackages.map((pkg) => (
+          <article 
+            class:list={['package-card', `package-card--${pkg.tier}`, { 'package-card--popular': pkg.popular }]}
+            data-tier={pkg.tier}
+          >
+            {pkg.popular && <span class="package-card__ribbon">Most Popular</span>}
+            
+            <header class="package-card__header">
+              <span class="package-card__tier">{pkg.tier}</span>
+              <h3 class="package-card__name">{pkg.name}</h3>
+              <p class="package-card__tagline">{pkg.tagline}</p>
+            </header>
+
+            <div class="package-card__price">
+              <span class="package-card__currency">$</span>
+              <span class="package-card__amount">{pkg.price.toLocaleString()}</span>
+              <span class="package-card__note">{pkg.priceNote}</span>
+            </div>
+
+            <ul class="package-card__features" role="list">
+              {pkg.features.map((feature) => (
+                <li class="package-card__feature">
+                  <span class="package-card__check" aria-hidden="true">✓</span>
+                  {feature}
+                </li>
+              ))}
+              {pkg.notIncluded.map((item) => (
+                <li class="package-card__feature package-card__feature--excluded">
+                  <span class="package-card__x" aria-hidden="true">✗</span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+
+            <a 
+              href={`/contact?service=water-heater&package=${pkg.tier}`} 
+              class:list={['btn', 'btn--large', 'package-card__cta', { 'btn--primary': pkg.popular, 'btn--outline': !pkg.popular }]}
+            >
+              {pkg.cta}
+            </a>
+
+            <p class="package-card__guarantee">
+              <strong>✓ 100% Satisfaction Guarantee</strong>
+            </p>
+          </article>
+        ))}
+      </div>
+
+      <p class="packages-section__note">
+        <strong>Not sure which to choose?</strong> Call us at <a href={`tel:${business.phone.raw}`}>{business.phone.display}</a> 
+        for a free consultation, or <a href="/contact">schedule a free in-home assessment</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- Garbage Disposal Packages -->
+  <section class="packages-section packages-section--alt" id="garbage-disposals" aria-labelledby="gd-heading">
+    <div class="container">
+      <header class="packages-section__header">
+        <span class="packages-section__icon"><Icon name="trash" size={32} /></span>
+        <h2 id="gd-heading" class="packages-section__title">Garbage Disposal Installation</h2>
+        <p class="packages-section__subtitle">
+          Professional installation of quality garbage disposals. 
+          Same-day service available in most cases.
+        </p>
+      </header>
+
+      <div class="packages-grid">
+        {disposalPackages.map((pkg) => (
+          <article 
+            class:list={['package-card', `package-card--${pkg.tier}`, { 'package-card--popular': pkg.popular }]}
+            data-tier={pkg.tier}
+          >
+            {pkg.popular && <span class="package-card__ribbon">Most Popular</span>}
+            
+            <header class="package-card__header">
+              <span class="package-card__tier">{pkg.tier}</span>
+              <h3 class="package-card__name">{pkg.name}</h3>
+              <p class="package-card__tagline">{pkg.tagline}</p>
+            </header>
+
+            <div class="package-card__price">
+              <span class="package-card__currency">$</span>
+              <span class="package-card__amount">{pkg.price}</span>
+              <span class="package-card__note">{pkg.priceNote}</span>
+            </div>
+
+            <ul class="package-card__features" role="list">
+              {pkg.features.map((feature) => (
+                <li class="package-card__feature">
+                  <span class="package-card__check" aria-hidden="true">✓</span>
+                  {feature}
+                </li>
+              ))}
+              {pkg.notIncluded.map((item) => (
+                <li class="package-card__feature package-card__feature--excluded">
+                  <span class="package-card__x" aria-hidden="true">✗</span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+
+            <a 
+              href={`/contact?service=garbage-disposal&package=${pkg.tier}`} 
+              class:list={['btn', 'btn--large', 'package-card__cta', { 'btn--primary': pkg.popular, 'btn--outline': !pkg.popular }]}
+            >
+              {pkg.cta}
+            </a>
+
+            <p class="package-card__guarantee">
+              <strong>✓ 100% Satisfaction Guarantee</strong>
+            </p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Comparison Table (AirWorks pattern: "Not All Companies Are Created Equal") -->
+  <section class="comparison-section" aria-labelledby="comparison-heading">
+    <div class="container">
+      <header class="comparison-section__header">
+        <h2 id="comparison-heading" class="comparison-section__title">Not All Plumbers Are Created Equal</h2>
+        <p class="comparison-section__subtitle">
+          When you're comparing prices, make sure you're comparing apples to apples.
+        </p>
+      </header>
+
+      <div class="comparison-table-wrapper">
+        <table class="comparison-table" role="table">
+          <thead>
+            <tr>
+              <th scope="col" class="comparison-table__feature">What's Included?</th>
+              <th scope="col" class="comparison-table__them">Most Companies</th>
+              <th scope="col" class="comparison-table__us">Clog Heroes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="comparison-table__feature">Upfront, written pricing</td>
+              <td class="comparison-table__them"><span class="indicator indicator--warning" aria-label="Not always">Sometimes</span></td>
+              <td class="comparison-table__us"><span class="indicator indicator--yes" aria-label="Yes"><Icon name="check" size={16} /> Always</span></td>
+            </tr>
+            <tr>
+              <td class="comparison-table__feature">Price includes permits & inspection</td>
+              <td class="comparison-table__them"><span class="indicator indicator--extra" aria-label="Extra cost">+ Extra</span></td>
+              <td class="comparison-table__us"><span class="indicator indicator--yes" aria-label="Included"><Icon name="check" size={16} /> Included</span></td>
+            </tr>
+            <tr>
+              <td class="comparison-table__feature">Old unit hauled away</td>
+              <td class="comparison-table__them"><span class="indicator indicator--extra" aria-label="Extra cost">+ Extra</span></td>
+              <td class="comparison-table__us"><span class="indicator indicator--yes" aria-label="Included"><Icon name="check" size={16} /> Included</span></td>
+            </tr>
+            <tr>
+              <td class="comparison-table__feature">Licensed, background-checked technicians</td>
+              <td class="comparison-table__them"><span class="indicator indicator--varies" aria-label="Varies">Varies</span></td>
+              <td class="comparison-table__us"><span class="indicator indicator--yes" aria-label="Yes"><Icon name="check" size={16} /> Always</span></td>
+            </tr>
+            <tr>
+              <td class="comparison-table__feature">Written warranty on labor</td>
+              <td class="comparison-table__them"><span class="indicator indicator--warning" aria-label="Not always">Ask</span></td>
+              <td class="comparison-table__us"><span class="indicator indicator--yes" aria-label="Yes"><Icon name="check" size={16} /> Guaranteed</span></td>
+            </tr>
+            <tr>
+              <td class="comparison-table__feature">No surprise charges on invoice</td>
+              <td class="comparison-table__them"><span class="indicator indicator--no" aria-label="Risky"><Icon name="x" size={16} /> Risky</span></td>
+              <td class="comparison-table__us"><span class="indicator indicator--yes" aria-label="Yes"><Icon name="check" size={16} /> Guaranteed</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- What Affects Your Price -->
+  <section class="factors-section" aria-labelledby="factors-heading">
+    <div class="container">
+      <header class="factors-section__header">
+        <h2 id="factors-heading" class="factors-section__title">What Affects Your Price?</h2>
+        <p class="factors-section__subtitle">
+          Every home is different. Here's what might adjust your final quote.
+        </p>
+      </header>
+
+      <div class="factors-grid">
+        {pricingFactors.map((factor) => (
+          <div class="factor-card">
+            <span class="factor-card__icon"><Icon name={factor.icon} size={32} /></span>
+            <h3 class="factor-card__title">{factor.title}</h3>
+            <p class="factor-card__description">{factor.description}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="factors-section__cta">
+        <p class="factors-section__cta-text">
+          <strong>Get your exact price with a free in-home assessment.</strong><br />
+          No obligation, no pressure. We'll inspect your setup and provide a written quote.
+        </p>
+        <div class="factors-section__cta-actions">
+          <a href="/contact" class="btn btn--primary btn--large">Schedule Free Assessment</a>
+          <a href={`tel:${business.phone.raw}`} class="btn btn--outline btn--large">Call {business.phone.vanity}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Guarantee Section -->
+  <section class="guarantee-section" aria-labelledby="guarantee-heading">
+    <div class="container">
+      <div class="guarantee-content">
+        <div class="guarantee-badge"><Icon name="trophy" size={48} /></div>
+        <h2 id="guarantee-heading" class="guarantee-title">Our Pricing Promise</h2>
+        <ul class="guarantee-list" role="list">
+          <li><strong>Price Match:</strong> Show us a written quote from a licensed competitor for the same work — we'll match it.</li>
+          <li><strong>No Hidden Fees:</strong> Your quote is your final price. Period.</li>
+          <li><strong>Free Assessment:</strong> We'll come to your home, inspect the job, and provide a detailed quote at no cost.</li>
+          <li><strong>Satisfaction Guaranteed:</strong> Not happy? We'll make it right or refund your money.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <FAQ items={pricingFAQs} title="Pricing Questions Answered" />
+
+  <!-- CTA Section -->
+  <CTASection />
+</BaseLayout>
+
+<style>
+  /* Demo Banner - Honesty Rule Compliance */
+  .demo-banner {
+    background: linear-gradient(90deg, #f97316 0%, #fb923c 100%);
+    color: white;
+    padding: var(--space-3) 0;
+    text-align: center;
+  }
+
+  .demo-banner__text {
+    margin: 0;
+    font-size: var(--font-size-sm);
+  }
+
+  .demo-banner__text strong {
+    font-weight: var(--font-weight-bold);
+  }
+
+  .demo-banner__text a {
+    color: white;
+    text-decoration: underline;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Pricing Hero */
+  .pricing-hero {
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, #005c50 100%);
+    color: white;
+    padding-block: var(--space-12) var(--space-16);
+    text-align: center;
+  }
+
+  .pricing-hero__header {
+    max-width: 800px;
+    margin-inline: auto;
+  }
+
+  .pricing-hero__eyebrow {
+    font-size: var(--font-size-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: var(--space-3);
+    opacity: 0.9;
+  }
+
+  .pricing-hero__title {
+    font-size: clamp(2rem, 5vw, 3rem);
+    color: white;
+    margin-bottom: var(--space-4);
+    line-height: 1.2;
+  }
+
+  .pricing-hero__description {
+    font-size: var(--font-size-lg);
+    opacity: 0.95;
+    max-width: 700px;
+    margin-inline: auto;
+    line-height: 1.6;
+  }
+
+  .pricing-hero__trust {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+  }
+
+  /* Choose Your Path Section */
+  .choose-path {
+    padding: var(--space-12) 0;
+    background: var(--color-gray-50);
+  }
+
+  .choose-path__title {
+    text-align: center;
+    font-size: var(--font-size-2xl);
+    margin-bottom: var(--space-2);
+  }
+
+  .choose-path__subtitle {
+    text-align: center;
+    color: var(--color-gray-600);
+    max-width: 600px;
+    margin: 0 auto var(--space-8);
+  }
+
+  .choose-path__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-6);
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .path-card {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 2px solid transparent;
+  }
+
+  .path-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .path-card--packages {
+    background: linear-gradient(135deg, var(--color-primary) 0%, #00a090 100%);
+    color: white;
+  }
+
+  .path-card--packages:hover {
+    box-shadow: 0 8px 30px rgba(0, 202, 177, 0.3);
+  }
+
+  .path-card--builder {
+    background: white;
+    color: var(--color-charcoal);
+    border-color: var(--color-gray-200);
+  }
+
+  .path-card--builder:hover {
+    border-color: var(--color-primary);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .path-card__badge {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: var(--space-3);
+  }
+
+  .path-card--packages .path-card__badge {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .path-card--builder .path-card__badge {
+    color: var(--color-accent);
+  }
+
+  .path-card__title {
+    font-size: var(--font-size-xl);
+    margin-bottom: var(--space-2);
+  }
+
+  .path-card--builder .path-card__title {
+    color: var(--color-charcoal);
+  }
+
+  .path-card__description {
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    flex-grow: 1;
+    margin-bottom: var(--space-4);
+  }
+
+  .path-card--packages .path-card__description {
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  .path-card--builder .path-card__description {
+    color: var(--color-gray-600);
+  }
+
+  .path-card__cta {
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-sm);
+  }
+
+  .path-card--packages .path-card__cta {
+    color: white;
+  }
+
+  .path-card--builder .path-card__cta {
+    /* Deep teal for WCAG AA contrast */
+    color: var(--color-primary-dark);
+  }
+
+  /* Instant Estimate Section */
+  .instant-estimate {
+    padding: var(--space-12) 0;
+    background: white;
+  }
+
+  .instant-estimate__header {
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto var(--space-8);
+  }
+
+  .instant-estimate__title {
+    font-size: var(--font-size-2xl);
+    margin-bottom: var(--space-3);
+    color: var(--color-charcoal);
+  }
+
+  .instant-estimate__subtitle {
+    color: var(--color-gray-600);
+    font-size: var(--font-size-base);
+  }
+
+  .instant-estimate__disclaimer {
+    text-align: center;
+    font-size: var(--font-size-sm);
+    color: var(--color-gray-500);
+    max-width: 600px;
+    margin: var(--space-6) auto 0;
+  }
+
+  .instant-estimate__disclaimer a {
+    color: var(--color-primary-dark);
+  }
+
+  /* Guarantees Strip */
+  .guarantees-strip {
+    background: var(--color-charcoal);
+    color: white;
+    padding: var(--space-8) 0;
+  }
+
+  .guarantees-strip__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--space-6);
+  }
+
+  .guarantee-item {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+  }
+
+  .guarantee-item__icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .guarantee-item__name {
+    display: block;
+    font-size: var(--font-size-sm);
+    color: var(--color-primary);
+    margin-bottom: var(--space-1);
+  }
+
+  .guarantee-item__text {
+    font-size: var(--font-size-sm);
+    color: rgba(255, 255, 255, 0.85);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* Comparison Table Section (AirWorks pattern) */
+  .comparison-section {
+    padding: var(--space-16) 0;
+    background: var(--color-gray-50);
+  }
+
+  .comparison-section__header {
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto var(--space-10);
+  }
+
+  .comparison-section__title {
+    font-size: var(--font-size-2xl);
+    margin-bottom: var(--space-2);
+  }
+
+  .comparison-section__subtitle {
+    color: var(--color-gray-600);
+  }
+
+  .comparison-table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .comparison-table {
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+    border-collapse: collapse;
+    background: white;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+
+  .comparison-table th,
+  .comparison-table td {
+    padding: var(--space-4);
+    text-align: left;
+    border-bottom: 1px solid var(--color-gray-100);
+  }
+
+  .comparison-table thead th {
+    background: var(--color-charcoal);
+    color: white;
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .comparison-table__feature {
+    width: 50%;
+    font-weight: var(--font-weight-medium);
+  }
+
+  .comparison-table__them,
+  .comparison-table__us {
+    text-align: center;
+    width: 25%;
+  }
+
+  .comparison-table thead .comparison-table__us {
+    background: var(--color-primary-dark);
+  }
+
+  .comparison-table tbody .comparison-table__us {
+    background: rgba(0, 202, 177, 0.08);
+    color: var(--color-primary-dark);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .comparison-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* Indicator styles for comparison table */
+  .indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .indicator--yes {
+    color: var(--color-primary-dark);
+  }
+
+  .indicator--warning {
+    color: #b45309;
+  }
+
+  .indicator--extra {
+    color: #6b7280;
+  }
+
+  .indicator--varies {
+    color: #6b7280;
+  }
+
+  .indicator--no {
+    color: #dc2626;
+  }
+
+  .pricing-hero__badge {
+    background: rgba(255, 255, 255, 0.15);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+  }
+
+  /* Packages Section */
+  .packages-section {
+    padding-block: var(--space-16);
+  }
+
+  .packages-section--alt {
+    background-color: var(--color-gray-50);
+  }
+
+  .packages-section__header {
+    text-align: center;
+    max-width: 700px;
+    margin-inline: auto;
+    margin-bottom: var(--space-12);
+  }
+
+  .packages-section__icon {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: var(--space-4);
+  }
+
+  .packages-section__title {
+    font-size: var(--font-size-3xl);
+    margin-bottom: var(--space-3);
+  }
+
+  .packages-section__subtitle {
+    color: var(--color-gray-600);
+    font-size: var(--font-size-lg);
+  }
+
+  .packages-section__note {
+    text-align: center;
+    margin-top: var(--space-10);
+    color: var(--color-gray-600);
+  }
+
+  .packages-section__note a {
+    /* Deep teal for WCAG AA contrast */
+    color: var(--color-primary-dark);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* Packages Grid */
+  .packages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-6);
+    max-width: 1100px;
+    margin-inline: auto;
+  }
+
+  /* Package Card */
+  .package-card {
+    background: white;
+    border-radius: var(--radius-xl);
+    padding: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 2px solid transparent;
+  }
+
+  .package-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .package-card--popular {
+    border-color: var(--color-primary);
+    transform: scale(1.02);
+  }
+
+  .package-card--popular:hover {
+    transform: scale(1.02) translateY(-4px);
+  }
+
+  .package-card__ribbon {
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--color-primary);
+    color: white;
+    padding: var(--space-1) var(--space-4);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+  }
+
+  .package-card__header {
+    text-align: center;
+    margin-bottom: var(--space-4);
+    padding-top: var(--space-2);
+  }
+
+  .package-card__tier {
+    display: inline-block;
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-gray-500);
+    margin-bottom: var(--space-1);
+  }
+
+  .package-card--good .package-card__tier { color: var(--color-gray-500); }
+  /* Deep teal for WCAG AA contrast on white cards */
+  .package-card--better .package-card__tier { color: var(--color-primary-dark); }
+  .package-card--best .package-card__tier { color: var(--color-accent); }
+
+  .package-card__name {
+    font-size: var(--font-size-xl);
+    margin-bottom: var(--space-1);
+  }
+
+  .package-card__tagline {
+    color: var(--color-gray-500);
+    font-size: var(--font-size-sm);
+    margin: 0;
+  }
+
+  .package-card__price {
+    text-align: center;
+    padding: var(--space-4) 0;
+    border-top: 1px solid var(--color-gray-200);
+    border-bottom: 1px solid var(--color-gray-200);
+    margin-bottom: var(--space-4);
+  }
+
+  .package-card__currency {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-gray-600);
+    vertical-align: top;
+  }
+
+  .package-card__amount {
+    font-size: 2.5rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--color-gray-900);
+    line-height: 1;
+  }
+
+  .package-card__note {
+    display: block;
+    font-size: var(--font-size-sm);
+    color: var(--color-gray-500);
+    margin-top: var(--space-1);
+  }
+
+  .package-card__features {
+    flex-grow: 1;
+    margin-bottom: var(--space-6);
+  }
+
+  .package-card__feature {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    font-size: var(--font-size-sm);
+    color: var(--color-gray-700);
+    margin-bottom: var(--space-2);
+  }
+
+  .package-card__check {
+    /* Deep teal for WCAG AA contrast */
+    color: var(--color-primary-dark);
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  .package-card__feature--excluded {
+    color: var(--color-gray-400);
+  }
+
+  .package-card__x {
+    color: var(--color-gray-400);
+    flex-shrink: 0;
+  }
+
+  .package-card__cta {
+    width: 100%;
+    text-align: center;
+    margin-bottom: var(--space-3);
+  }
+
+  .package-card__guarantee {
+    text-align: center;
+    font-size: var(--font-size-xs);
+    color: var(--color-gray-500);
+    margin: 0;
+  }
+
+  /* Factors Section */
+  .factors-section {
+    padding-block: var(--space-16);
+    background: white;
+  }
+
+  .factors-section__header {
+    text-align: center;
+    max-width: 600px;
+    margin-inline: auto;
+    margin-bottom: var(--space-10);
+  }
+
+  .factors-section__title {
+    font-size: var(--font-size-3xl);
+    margin-bottom: var(--space-3);
+  }
+
+  .factors-section__subtitle {
+    color: var(--color-gray-600);
+  }
+
+  .factors-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--space-6);
+    max-width: 1000px;
+    margin-inline: auto;
+  }
+
+  .factor-card {
+    text-align: center;
+    padding: var(--space-6);
+    background: var(--color-gray-50);
+    border-radius: var(--radius-lg);
+  }
+
+  .factor-card__icon {
+    font-size: 2.5rem;
+    margin-bottom: var(--space-3);
+    display: block;
+  }
+
+  .factor-card__title {
+    font-size: var(--font-size-lg);
+    margin-bottom: var(--space-2);
+  }
+
+  .factor-card__description {
+    color: var(--color-gray-600);
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .factors-section__cta {
+    margin-top: var(--space-12);
+    text-align: center;
+    background: linear-gradient(135deg, var(--color-surface) 0%, white 100%);
+    padding: var(--space-8);
+    border-radius: var(--radius-xl);
+    border: 2px solid var(--color-primary);
+    max-width: 700px;
+    margin-inline: auto;
+  }
+
+  .factors-section__cta-text {
+    font-size: var(--font-size-lg);
+    margin-bottom: var(--space-6);
+  }
+
+  .factors-section__cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4);
+  }
+
+  /* Guarantee Section */
+  .guarantee-section {
+    padding-block: var(--space-12);
+    background: var(--color-primary-dark);
+    color: white;
+  }
+
+  .guarantee-content {
+    max-width: 800px;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .guarantee-badge {
+    font-size: 3rem;
+    margin-top: -28px;
+    margin-bottom: var(--space-4);
+  }
+
+  .guarantee-title {
+    color: white;
+    font-size: var(--font-size-2xl);
+    margin-bottom: var(--space-6);
+  }
+
+  .guarantee-list {
+    list-style: none;
+    text-align: left;
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .guarantee-list li {
+    background: rgba(255, 255, 255, 0.1);
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+  }
+
+  .guarantee-list strong {
+    color: var(--color-accent-light);
+  }
+
+  /* Mobile Responsive */
+  @media (max-width: 768px) {
+    .pricing-hero {
+      padding-block: var(--space-8) var(--space-12);
+    }
+
+    .packages-section {
+      padding-block: var(--space-10);
+    }
+
+    .packages-grid {
+      grid-template-columns: 1fr;
+      max-width: 400px;
+    }
+
+    .package-card--popular {
+      transform: none;
+      order: -1;
+    }
+
+    .package-card--popular:hover {
+      transform: translateY(-4px);
+    }
+
+    .factors-section__cta-actions {
+      flex-direction: column;
+    }
+
+    .factors-section__cta-actions .btn {
+      width: 100%;
+    }
+  }
+</style>

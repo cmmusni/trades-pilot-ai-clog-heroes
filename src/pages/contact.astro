@@ -1,0 +1,468 @@
+---
+/**
+ * Contact Page
+ * Contact form with accessibility and ContactPoint schema
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { business } from '@data/business';
+import { generateWebPageSchema, generateBreadcrumbSchema } from '@utils/schema';
+
+const pageUrl = `${business.website}/contact`;
+const breadcrumbs = [
+  { name: 'Home', url: business.website },
+  { name: 'Contact', url: pageUrl },
+];
+
+const pageSchemas = [
+  generateWebPageSchema({
+    title: 'Contact Us',
+    description: `Contact ${business.name} for plumbing services in Fredericksburg, VA. Call ${business.phone.display} or fill out our online form to schedule service.`,
+    url: pageUrl,
+  }),
+  generateBreadcrumbSchema(breadcrumbs),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: `Contact ${business.name}`,
+    description: `Contact ${business.name} for plumbing services in Fredericksburg, VA.`,
+    mainEntity: {
+      '@type': 'ContactPoint',
+      telephone: business.phone.raw,
+      email: business.email,
+      contactType: 'customer service',
+      availableLanguage: 'English',
+      areaServed: business.serviceAreas.map((area) => ({
+        '@type': 'City',
+        name: `${area.name}, ${area.state}`,
+      })),
+    },
+  },
+];
+---
+
+<BaseLayout
+  title="Contact Us"
+  description={`Contact ${business.name} for plumbing services in Fredericksburg, VA. Call ${business.phone.display} or schedule service online. 24/7 emergency service available.`}
+  canonical={pageUrl}
+  schema={pageSchemas}
+>
+  <Breadcrumb items={breadcrumbs} />
+
+  <!-- Hero Section -->
+  <section class="page-hero page-hero--compact" aria-labelledby="contact-heading">
+    <div class="container page-hero__inner">
+      <h1 id="contact-heading" class="page-hero__title">
+        Contact Clog Heroes
+      </h1>
+      <p class="page-hero__subtitle">
+        We're here to help with your plumbing needs
+      </p>
+      <p class="page-hero__description">
+        Ready to schedule service or have questions? Call us directly,
+        fill out the form below, or send us a text message.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="contact-form-heading">
+    <div class="container">
+      <h2 id="contact-form-heading" class="sr-only">Contact Form and Information</h2>
+
+      <div class="contact__grid">
+        <!-- Contact Form -->
+        <div class="contact__form-wrapper">
+          <h2>Schedule Service</h2>
+          <form class="contact-form" action="#" method="POST" novalidate>
+            <div class="form-group">
+              <label for="name" class="form-label">
+                Full Name <span class="required" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                class="form-input"
+                required
+                autocomplete="name"
+                aria-required="true"
+              />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="email" class="form-label">
+                  Email Address <span class="required" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  class="form-input"
+                  required
+                  autocomplete="email"
+                  aria-required="true"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="phone" class="form-label">
+                  Phone Number <span class="required" aria-hidden="true">*</span>
+                </label>
+                <input
+                  type="tel"
+                  id="phone"
+                  name="phone"
+                  class="form-input"
+                  required
+                  autocomplete="tel"
+                  aria-required="true"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="service" class="form-label">Service Needed</label>
+              <select id="service" name="service" class="form-input">
+                <option value="">Select a service...</option>
+                <option value="drain-cleaning">Drain Cleaning</option>
+                <option value="hydro-jetting">Hydro Jetting</option>
+                <option value="sewer-camera">Sewer Camera Inspection</option>
+                <option value="sewer-maintenance">Sewer Line Maintenance</option>
+                <option value="water-heater">Water Heater Service</option>
+                <option value="sump-pump">Sump Pump Repair</option>
+                <option value="garbage-disposal">Garbage Disposal Installation</option>
+                <option value="emergency">Emergency Service</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="message" class="form-label">
+                How Can We Help? <span class="required" aria-hidden="true">*</span>
+              </label>
+              <textarea
+                id="message"
+                name="message"
+                rows="5"
+                class="form-input"
+                required
+                aria-required="true"
+                placeholder="Please describe your plumbing issue or service needs..."
+              ></textarea>
+            </div>
+
+            <div class="form-group form-group--checkbox">
+              <input type="checkbox" id="emergency" name="emergency" class="form-checkbox" />
+              <label for="emergency" class="form-label form-label--checkbox">
+                This is an emergency (24/7 service available)
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn--primary btn--large form-submit">
+              Submit Request
+            </button>
+
+            <p class="form-note">
+              <small>
+                * Required fields. We typically respond within 1 business hour during regular hours.
+                For emergencies, please call <a href={`tel:${business.phone.raw}`}>{business.phone.display}</a> directly.
+              </small>
+            </p>
+          </form>
+        </div>
+
+        <!-- Contact Info Sidebar -->
+        <aside class="contact__info">
+          <div class="contact-card">
+            <h3>Call or Text Us</h3>
+            <p class="contact-card__phone">
+              <a href={`tel:${business.phone.raw}`}>{business.phone.display}</a>
+            </p>
+            <p class="contact-card__vanity">{business.phone.vanity}</p>
+          </div>
+
+          <div class="contact-card">
+            <h3>Email Us</h3>
+            <p>
+              <a href={`mailto:${business.email}`}>{business.email}</a>
+            </p>
+          </div>
+
+          <div class="contact-card">
+            <h3>Visit Our Office</h3>
+            <address>
+              <p>
+                {business.address.street}<br />
+                {business.address.city}, {business.address.state} {business.address.postalCode}
+              </p>
+            </address>
+          </div>
+
+          <div class="contact-card">
+            <h3>Business Hours</h3>
+            <dl class="hours-list">
+              <dt>{business.hours.regular.days}</dt>
+              <dd>
+                <time datetime={business.hours.regular.open}>{business.hours.regular.displayOpen}</time> -
+                <time datetime={business.hours.regular.close}>{business.hours.regular.displayClose}</time>
+              </dd>
+              <dt>Emergency Service</dt>
+              <dd>{business.hours.emergency}</dd>
+            </dl>
+          </div>
+
+          <div class="contact-card contact-card--highlight">
+            <h3>Need Emergency Service?</h3>
+            <p>
+              Don't wait! Our plumbers are available 24/7 for plumbing emergencies in Fredericksburg
+              and surrounding areas.
+            </p>
+            <a href={`tel:${business.phone.raw}`} class="btn btn--primary">
+              Call Now: {business.phone.vanity}
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Page Hero */
+  .page-hero {
+    background: linear-gradient(135deg, var(--color-primary-dark) 0%, #005c50 100%);
+    color: var(--color-white);
+    padding-block: var(--space-20) var(--space-20);
+    text-align: center;
+  }
+
+  .page-hero--compact {
+    padding-block: var(--space-20) var(--space-20);
+  }
+
+  .page-hero__inner {
+    max-width: 700px;
+    margin-inline: auto;
+    padding: var(--space-12);
+  }
+
+  .page-hero__title {
+    font-size: var(--font-size-3xl);
+    color: var(--color-white);
+    margin-bottom: var(--space-3);
+    line-height: 1.2;
+  }
+
+  .page-hero__subtitle {
+    font-size: var(--font-size-lg);
+    color: var(--color-primary);
+    margin-bottom: var(--space-4);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .page-hero__description {
+    font-size: var(--font-size-base);
+    max-width: 600px;
+    margin-inline: auto;
+    opacity: 0.95;
+  }
+
+  @media (min-width: 640px) {
+    .page-hero {
+      padding-block: var(--space-14) var(--space-16);
+    }
+
+    .page-hero--compact {
+      padding-block: var(--space-12) var(--space-14);
+    }
+
+    .page-hero__title {
+      font-size: var(--font-size-4xl);
+    }
+  }
+
+  /* Screen reader only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .contact__grid {
+    display: grid;
+    gap: var(--space-10);
+  }
+
+  .contact__form-wrapper h2 {
+    margin-bottom: var(--space-6);
+  }
+
+  /* Form Styles */
+  .contact-form {
+    background-color: var(--color-gray-50);
+    padding: var(--space-8);
+    border-radius: var(--border-radius-lg);
+  }
+
+  .form-group {
+    margin-bottom: var(--space-5);
+  }
+
+  .form-row {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .form-label {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-gray-800);
+  }
+
+  .required {
+    color: var(--color-error);
+  }
+
+  .form-input {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--font-size-base);
+    border: 2px solid var(--color-gray-300);
+    border-radius: var(--border-radius-md);
+    background-color: var(--color-white);
+    transition: border-color var(--transition-fast);
+  }
+
+  .form-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+
+  textarea.form-input {
+    resize: vertical;
+    min-height: 120px;
+  }
+
+  .form-group--checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .form-checkbox {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    accent-color: var(--color-primary);
+  }
+
+  .form-label--checkbox {
+    margin-bottom: 0;
+    font-weight: var(--font-weight-normal);
+  }
+
+  .form-submit {
+    width: 100%;
+    margin-top: var(--space-4);
+  }
+
+  .form-note {
+    margin-top: var(--space-4);
+    text-align: center;
+    color: var(--color-gray-500);
+  }
+
+  /* Contact Info Sidebar */
+  .contact__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .contact-card {
+    background-color: var(--color-white);
+    padding: var(--space-6);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .contact-card h3 {
+    font-size: var(--font-size-lg);
+    margin-bottom: var(--space-3);
+    /* Deep teal for WCAG AA contrast (4.6:1 on white) */
+    color: var(--color-primary-dark);
+  }
+
+  .contact-card p,
+  .contact-card address {
+    margin-bottom: 0;
+    font-style: normal;
+  }
+
+  .contact-card__phone {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .contact-card__phone a {
+    color: var(--color-gray-900);
+  }
+
+  .contact-card__vanity {
+    color: var(--color-gray-500);
+    font-size: var(--font-size-sm);
+  }
+
+  .hours-list {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .hours-list dt {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-gray-600);
+    margin-top: var(--space-2);
+  }
+
+  .hours-list dt:first-child {
+    margin-top: 0;
+  }
+
+  .hours-list dd {
+    color: var(--color-gray-800);
+  }
+
+  .contact-card--highlight {
+    background-color: var(--color-accent);
+    color: var(--color-white);
+  }
+
+  .contact-card--highlight h3 {
+    color: var(--color-white);
+  }
+
+  .contact-card--highlight .btn {
+    margin-top: var(--space-4);
+    width: 100%;
+  }
+
+  @media (min-width: 640px) {
+    .form-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .contact__grid {
+      grid-template-columns: 1fr 380px;
+    }
+  }
+</style>
